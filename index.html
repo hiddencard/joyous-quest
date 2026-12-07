@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>조이어스 순례기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 따뜻하고 장난스러운 교회 행사 게임, 12월 대림절 분위기
+   IDEA: 교회 건물 층별 안내판 + 휴대용 게임기
+   PICTURE: 도트 타일맵 게임 화면 자체
+   COLOUR and TYPE: 성탄 크림슨, 금빛 촛불, 청록 포인트 / Jua + Noto Sans KR
+   LAYOUT: 상단 크림슨 띠, 게임기(화면+대화창+패드) 왼쪽, 상태·퀘스트 패널 오른쪽, 좁으면 세로로 */
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ee,#15100e);--ink:light-dark(#241c17,#f3ebe1);--mut:light-dark(#6d5f55,#bfb0a3);--card:light-dark(#ffffff,#211915);--line:light-dark(#e7dccd,#3b2f28);--red:#b4232c;--gold:#e0a526;--teal:#0f8b8d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
+button{font-size:16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--red);color:#fff7ea;padding:22px max(5vw,16px) 70px}
+.top h1{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.05}
+.top p{margin:6px 0 0;max-width:62ch;color:#ffe3d6}
+</style>
+<header class="top">
+  <h1>조이어스 순례기</h1>
+  <p>한남동 조이어스교회 건물을 누비며 예배 시간과 부서, 12월 소식을 익히는 도트 RPG예요. 걱정과 두려움은 말씀 퀴즈로 이겨내요.</p>
+</header>
+
+<style>
+.wrap{max-width:1240px;margin:-50px auto 0;padding:0 max(3vw,12px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.con{background:#2b1d18;border-radius:22px;padding:14px;box-shadow:0 14px 30px rgba(60,20,10,.28),inset 0 2px 0 rgba(255,255,255,.08)}
+.bar0{display:flex;justify-content:space-between;align-items:center;color:#f6d9a8;font-family:Jua;padding:2px 6px 10px;gap:8px;flex-wrap:wrap}
+.bar0 small{color:#c8a98a;font-family:"Noto Sans KR";font-size:13px}
+.scr{position:relative;border-radius:10px;overflow:hidden;background:#000;line-height:0}
+#cv{width:100%;height:auto;display:block;image-rendering:pixelated}
+.ov{position:absolute;inset:0;line-height:1.5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center}
+.ov[hidden]{display:none}
+#ti{background:radial-gradient(circle at 50% 30%,#c43a42,#5e0f15);color:#fff4e6}
+#ti h2{margin:0;font-size:clamp(28px,6vw,46px);line-height:1.05;text-shadow:0 3px 0 #3a0a0e}
+#ti p{margin:0;font-size:14px;color:#ffd9c9;max-width:44ch}
+.tb{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{min-height:44px;padding:8px 18px;border-radius:12px;border:0;background:var(--gold);color:#2b1d18;box-shadow:0 3px 0 #9a6f12}
+.btn.alt{background:#fff4e6}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #9a6f12}
+#ev{background:rgba(25,18,15,.88);color:#fff}
+#ev h3{margin:0;font-size:22px}
+.evg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,420px)}
+.evg button{min-height:52px;border-radius:10px;border:2px solid #9aa3ab;background:#3a3f45;color:#fff;line-height:1.15;padding:6px}
+.evg button small{display:block;font-family:"Noto Sans KR";font-size:12px;color:#cfd6dc}
+.evg button.here{border-color:var(--gold)}
+#bt{background:linear-gradient(#3a2550,#1d1430 70%,#2b1d18);justify-content:space-between;color:#fff}
+#bc{width:min(100%,380px);height:auto;flex:1 1 auto;min-height:0;object-fit:contain}
+.hp{display:flex;align-items:center;gap:8px;width:min(100%,380px);font-size:14px}
+.hp b{font-family:Jua;font-weight:400;font-size:17px;white-space:nowrap}
+.meter{flex:1;height:10px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--red);transition:width .3s}
+.meter.me i{background:var(--teal)}
+#pz{border:0;width:100%;background:rgba(25,18,15,.72);color:#fff4e6;font-size:24px;cursor:pointer}
+#pz small{font-family:"Noto Sans KR";font-size:14px;color:#f6d9a8}
+#cv:focus{outline:none}
+.scr:focus-within{box-shadow:0 0 0 3px var(--gold)}
+#mc button.nudge{animation:nd .5s}
+@keyframes nd{30%{transform:scale(1.04);border-color:var(--red)}}
+#end{background:radial-gradient(circle at 50% 35%,#f6d27a,#b4232c 75%);color:#2b1208}
+#end h2{margin:0;font-size:clamp(30px,6vw,48px);line-height:1.05}
+.shake{animation:sh .25s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.msg{margin-top:12px;background:#fff8ec;color:#2b1d18;border-radius:12px;padding:12px 14px;border:3px solid #e0a526;min-height:112px}
+.msg .who{display:inline-block;font-family:Jua;background:var(--red);color:#fff;border-radius:8px;padding:1px 10px;margin-bottom:4px}
+.msg .who[hidden]{display:none}
+#mt{margin:0;white-space:pre-line;font-size:16px}
+#mc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+#mc:empty{display:none}
+#mc button{min-height:44px;border-radius:10px;border:2px solid #d9c3a0;background:#fff;color:#2b1d18;text-align:left;padding:6px 10px;font-size:15px;line-height:1.25}
+#mc button:hover{border-color:var(--red)}
+#mc button:only-child{grid-column:1/-1;text-align:center;background:var(--gold);border-color:var(--gold)}
+@media(max-width:520px){#mc{grid-template-columns:minmax(0,1fr)}}
+.pad{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:12px}
+.dp{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:4px}
+.dp button,.ab{border:0;border-radius:10px;background:#4a3a2e;color:#f6d9a8;font-size:20px;box-shadow:0 3px 0 #1a110d;touch-action:manipulation;user-select:none}
+.dp button:active,.ab:active{transform:translateY(2px);box-shadow:none}
+.ab{width:76px;height:76px;border-radius:50%;background:var(--red);color:#fff;font-size:22px}
+.keys{color:#c8a98a;font-size:13px;text-align:center;flex:1;line-height:1.5}
+@media(max-width:420px){.keys{display:none}}
+</style>
+<main class="wrap">
+<section class="con" aria-label="게임">
+  <div class="bar0"><span id="fn">1층 로비</span><small>게임용으로 꾸민 건물 배치예요</small></div>
+  <div class="scr" id="scr">
+    <canvas id="cv" width="512" height="352" tabindex="0" aria-label="교회 건물 지도. 방향키로 이동"></canvas>
+    <div class="ov" id="ti">
+      <h2>조이어스 순례기</h2>
+      <p>2026년 12월 첫 주, 처음 조이어스교회를 찾은 당신. 여덟 가지 퀘스트를 마치고 성탄세례를 신청해 보세요.</p>
+      <div class="tb"><button class="btn" id="bNew">새로 시작</button><button class="btn alt" id="bCon" hidden>이어하기</button></div>
+    </div>
+    <div class="ov" id="ev" hidden><h3>몇 층으로 갈까요?</h3><div class="evg" id="evg"></div></div>
+    <div class="ov" id="bt" hidden>
+      <div class="hp"><b id="mn">몬스터</b><div class="meter"><i id="mhp"></i></div></div>
+      <canvas id="bc" width="320" height="170"></canvas>
+      <div class="hp"><b>나 Lv<span id="blv">1</span></b><div class="meter me"><i id="bhp"></i></div><span id="bhpt"></span></div>
+    </div>
+    <button class="ov" id="pz" hidden>게임 화면을 눌러 주세요<small>그래야 방향키가 게임으로 들어와요</small></button>
+    <div class="ov" id="end" hidden><h2>성탄세례 신청 완료!</h2><p>순례를 모두 마쳤어요</p></div>
+  </div>
+  <div class="msg" aria-live="polite"><span class="who" id="mw" hidden></span><p id="mt">새로 시작을 눌러 주세요.</p><div id="mc"></div></div>
+  <div class="pad">
+    <div class="dp">
+      <span></span><button data-d="up" aria-label="위로">▲</button><span></span>
+      <button data-d="left" aria-label="왼쪽으로">◀</button><span></span><button data-d="right" aria-label="오른쪽으로">▶</button>
+      <span></span><button data-d="down" aria-label="아래로">▼</button><span></span>
+    </div>
+    <p class="keys">방향키·WASD 이동<br>스페이스·엔터 말 걸기, 다음<br>숫자키로 선택</p>
+    <button class="ab" id="ab" aria-label="말 걸기">A</button>
+  </div>
+</section>
+
+<style>
+.side{display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h3{margin:0 0 8px;font-size:20px}
+.st{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:center;font-size:15px}
+.st .meter{height:12px;background:var(--line)}
+.st .meter i{background:var(--teal)}
+.st .meter.x i{background:var(--gold)}
+.now{background:var(--red);color:#fff;border:0}
+.now h3{font-size:24px;line-height:1.1}
+.now p{margin:0;color:#ffe3d6}
+.ql{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:15px}
+.ql li{display:flex;gap:8px;align-items:center;color:var(--mut)}
+.ql li::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}
+.ql li.ok{color:var(--ink)}.ql li.ok::before{background:var(--teal);border-color:var(--teal)}
+.ql li.cur{color:var(--red);font-weight:700}.ql li.cur::before{border-color:var(--red);background:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:light-dark(#fff3df,#33261c);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:14px}
+.chips:empty::after{content:"아직 받은 물건이 없어요";color:var(--mut);font-size:14px}
+.foot{font-size:13px;color:var(--mut);margin:0}
+.foot a{color:var(--teal)}
+.rst{min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:6px 14px;width:100%}
+</style>
+<aside class="side">
+  <div class="card now"><h3 id="qt">새가족 등록</h3><p id="qd"></p></div>
+  <div class="card"><h3>나의 상태</h3>
+    <div class="st">
+      <span>레벨</span><b id="slv">1</b>
+      <span>체력</span><div><div class="meter"><i id="shp"></i></div><small id="shpt"></small></div>
+      <span>경험치</span><div class="meter x"><i id="sexp"></i></div>
+      <span>믿음(공격)</span><b id="satk">6</b>
+      <span>말씀 정답</span><b id="sr">0</b>
+    </div>
+  </div>
+  <div class="card"><h3>퀘스트</h3><ul class="ql" id="ql"></ul></div>
+  <div class="card"><h3>가방</h3><div class="chips" id="it"></div></div>
+  <button class="rst" id="rst">처음부터 다시 하기</button>
+  <p class="foot">예배 시간·부서·소식은 <a href="http://joyous.or.kr">joyous.or.kr</a> 홈페이지(2026년 12월 7일 기준)에서 가져왔어요. 등장인물과 건물 내부 배치는 게임용으로 지어냈어요.</p>
+</aside>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const T=32,W=16,H=11;
+const cv=$('#cv'),cx=cv.getContext('2d'),bc=$('#bc'),bx=bc.getContext('2d');
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+function base(){const g=[];for(let y=0;y<H;y++){g.push([]);for(let x=0;x<W;x++)g[y].push(y==0||y==H-1||x==0||x==W-1?'#':'.')}return g}
+function R(g,x1,y1,x2,y2,c){for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++)g[y][x]=c}
+
+// ---- 지도 ----
+const F={};
+{const g=base();R(g,5,3,8,3,'T');R(g,5,6,10,8,',');g[1][1]=g[9][1]=g[9][13]='p';g[10][7]=g[10][8]='D';g[1][14]='E';
+F[1]={name:'1층 로비',g,spawn:[14,2],npcs:[{id:'guide',x:6,y:2,c:'#7b8794',n:'안내위원'},{id:'newfam',x:7,y:2,c:'#0f8b8d',n:'새가족팀'},{id:'history',x:2,y:5,c:'#8a6d3b',n:'발자취 안내'}]}}
+{const g=base();R(g,1,6,14,6,'#');R(g,5,1,5,5,'#');R(g,10,1,10,5,'#');g[6][3]=g[6][8]=g[6][12]='d';R(g,1,1,4,5,',');R(g,6,1,9,5,',');R(g,12,2,13,2,'P');g[9][1]='p';g[8][14]='E';
+F[2]={name:'2층 · 조이패밀리 · 조이플키즈 · 기쁨홀',g,spawn:[13,8],npcs:[{id:'fam',x:2,y:2,c:'#f28c8c',n:'조이패밀리 선생님'},{id:'kids',x:7,y:2,c:'#f2b84b',n:'조이플키즈 선생님'},{id:'school3',x:11,y:4,c:'#5aa9e6',n:'조이스쿨III 선생님'},{id:'dream',x:14,y:4,c:'#6b5b95',n:'드림 청년'},{id:'f1',x:4,y:8,c:'#9bc53d',n:'두리번거리는 친구',fr:1}]}}
+{const g=base();R(g,5,1,10,1,'A');[6,7,8,9].forEach(x=>g[2][x]='c');[4,6,8].forEach(y=>{R(g,2,y,6,y,'P');R(g,9,y,13,y,'P')});g[9][14]='E';
+F[3]={name:'3층 · 본당',g,spawn:[13,9],npcs:[{id:'usher',x:7,y:9,c:'#7b8794',n:'예배위원'},{id:'prayer',x:1,y:2,c:'#c2410c',n:'기도팀장'}]}}
+{const g=base();R(g,9,1,9,9,'#');g[5][9]='d';[3,5,7].forEach(y=>R(g,2,y,7,y,'P'));R(g,11,2,13,2,'T');g[9][10]='p';g[9][14]='E';
+F[4]={name:'4층 · 블레스홀 · 선교팀',g,spawn:[13,9],npcs:[{id:'school2',x:4,y:1,c:'#2a9d8f',n:'조이스쿨II 선생님'},{id:'mission',x:12,y:1,c:'#264653',n:'선교팀장'},{id:'f2',x:11,y:7,c:'#9bc53d',n:'창밖을 보는 친구',fr:1}]}}
+{const g=base();R(g,3,4,12,4,'P');R(g,3,6,12,6,'P');R(g,1,8,4,9,',');g[1][1]=g[1][14]='p';g[9][14]='E';
+F[7]={name:'7층 · 조이스쿨I 예배실',g,spawn:[13,9],npcs:[{id:'school1',x:7,y:2,c:'#e76f51',n:'조이스쿨I 선생님'},{id:'f3',x:2,y:8,c:'#9bc53d',n:'쭈뼛거리는 친구',fr:1}]}}
+{const g=base();R(g,5,1,10,1,'A');R(g,3,4,12,4,'P');R(g,3,6,12,6,'P');g[9][1]='p';g[9][14]='E';
+F[9]={name:'9층 · 조이원 예배실',g,spawn:[13,9],npcs:[{id:'one',x:7,y:2,c:'#3d5a80',n:'조이원 리더'}]}}
+const FL=[[1,'로비'],[2,'유아·초등·청년'],[3,'본당'],[4,'블레스홀'],[7,'조이스쿨I'],[9,'조이원']];
+
+// ---- 홈페이지 기반 퀴즈 (o[0]이 정답) ----
+const POOL=[
+{q:'주일예배 1부는 몇 시에 시작할까요?',o:['08:30','07:30','09:00','10:50']},
+{q:'주일예배 2부 시간은?',o:['10:50','11:00','10:30','13:00']},
+{q:'주일예배 3부 시간은?',o:['13:00','12:30','14:00','11:30']},
+{q:'주일예배를 드리는 본당은 몇 층일까요?',o:['3층','2층','4층','9층']},
+{q:'새벽기도회는 언제 모일까요?',o:['월~금 05:20','매일 06:00','토 05:20','월~토 04:50']},
+{q:'성인 GAGA기도회 시간은?',o:['토요일 05:20','금요일 21:00','주일 07:00','수요일 05:20']},
+{q:'수요기도회 시간은?',o:['수요일 10:20','수요일 19:30','수요일 05:20','수요일 14:00']},
+{q:'목요기도회 시간은?',o:['목요일 19:00','목요일 10:20','목요일 05:20','목요일 21:00']},
+{q:'조이원은 어떤 공동체일까요?',o:['중·고등부','대학청년','유치부','장년부']},
+{q:'드림(대학청년) 예배 시간과 장소는?',o:['주일 14:00, 기쁨홀','주일 10:40, 9층','토 06:45, 블레스홀','주일 13:00, 본당']},
+{q:'조이스쿨II(초3~4)가 예배하는 곳은?',o:['4층 블레스홀','2층 기쁨홀','7층 예배실','9층 예배실']},
+{q:'조이패밀리는 몇 살 아이와 가족이 드리는 예배일까요?',o:['0~3세','4~7세','초1~2','초5~6']},
+{q:'2026년, 조이어스교회는 창립 몇 주년을 맞았을까요?',o:['18주년','10주년','25주년','15주년']},
+{q:'조이어스교회가 있는 동네는?',o:['한남동','서초동','성수동','연희동']},
+{q:'2026년 대림절이 시작된 주일은?',o:['11월 29일','12월 6일','11월 15일','12월 20일']},
+{q:'2026년 추수감사주일은 언제였을까요?',o:['11월 15일','11월 22일','10월 25일','11월 29일']},
+{q:"세이레기도회의 '세이레'는 며칠일까요?",o:['21일','7일','40일','3일']},
+{q:'교회 전도축제의 이름은?',o:['In His Light','Joy to the World','Light Up','Good News Day']},
+{q:'JMT는 무엇을 위한 과정일까요?',o:['선교훈련','성가대 연습','새가족 교육','청년 수련회']},
+{q:'12월 6일 주일예배 설교 본문은?',o:['고린도후서 1:1-11','시편 103:17-18','로마서 8:32-39','누가복음 21:1-4']},
+{q:'조키·조스 GAGA기도회는 언제, 어디서?',o:['토 06:45, 4층 블레스홀','토 05:20, 본당','주일 10:40, 2층','금 19:00, 9층']}];
+let lastQ=-1;
+function rq(){let i;do{i=ri(0,POOL.length-1)}while(i===lastQ);lastQ=i;return POOL[i]}
+
+const MON=[{n:'걱정 슬라임',k:'slime',c:'#5aa9e6',hp:18,atk:4,exp:8},{n:'게으름 달팽이',k:'snail',c:'#c9a227',hp:24,atk:3,exp:9},{n:'의심 박쥐',k:'bat',c:'#7a5ea8',hp:16,atk:6,exp:10},{n:'낙심 구름',k:'cloud',c:'#8996a3',hp:22,atk:5,exp:11}];
+const BOSS={giant:{n:'새벽잠 거인',k:'giant',c:'#a07a64',hp:70,atk:8,exp:40,boss:1},wall:{n:'두려움의 벽',k:'wall',c:'#6b6f77',hp:110,atk:11,exp:60,boss:1}};
+const DEPT={fam:'조이패밀리는 0~3세 아기와 가족이 함께 드리는 예배예요. 주일 10:40, 2층 예배실이에요.',kids:'조이플키즈(4~7세)도 주일 10:40, 2층 예배실에서 모여요. 이번 주엔 요셉이 애굽에 팔려간 이야기를 들었어요.',school3:'조이스쿨III(초5~6)는 주일 10:40, 여기 2층 기쁨홀에서 예배해요.',dream:'드림은 대학청년 공동체예요. 주일 오후 2시, 이 기쁨홀에서 모여요.',school2:'조이스쿨II(초3~4)는 주일 10:40, 4층 블레스홀이에요. 토요일 06:45 조키·조스 GAGA기도회도 여기서 해요!',school1:'조이스쿨I(초1~2)는 주일 10:40, 7층 예배실이에요. 지난주엔 야곱이 새 이름을 받은 이야기를 배웠어요.',one:'조이원은 중·고등부예요! 주일 10:40, 9층 예배실에서 만나요.'};
+const STAMPS=Object.keys(DEPT);
+const ADV=['소망','평화','기쁨','사랑'];
+
+const Q=[
+{t:'새가족 등록',d:()=>'1층 안내데스크의 새가족팀(청록 옷)에게 말을 걸어요.'},
+{t:'예배 시간 익히기',d:()=>'엘리베이터(로비 오른쪽 위)를 타고 3층 본당에 가서 예배위원을 만나요.'},
+{t:'다음세대 도장 여행',d:()=>`7개 부서 선생님께 도장 받기 (${S.stamps.length}/7). 2·4·7·9층을 돌아봐요.`},
+{t:'GAGA기도회',d:()=>'3층 본당 왼쪽의 기도팀장을 찾아가요.'},
+{t:'대림절 촛불',d:()=>`본당 강단 앞 대림절 초 4개에 불 밝히기 (${S.lit.length}/4)`},
+{t:'전도축제 In His Light',d:()=>!S.inv?'9층 조이원 리더가 부탁할 게 있대요.':S.friends.length<3?`길 잃은 친구 초대하기 (${S.friends.length}/3). 2·4·7층 어딘가에 있어요.`:'9층 조이원 리더에게 돌아가요.'},
+{t:'JMT 선교훈련',d:()=>'4층 선교팀장에게 JMT 선교훈련을 신청해요.'},
+{t:'성탄세례 신청',d:()=>'1층 새가족팀에게 성탄세례를 신청해요.'}];
+
+const fresh=()=>({floor:1,x:10,y:5,dir:'up',lv:1,hp:40,mhp:40,atk:6,exp:0,q:0,stamps:[],lit:[],inv:false,friends:[],items:[],grace:0,wins:0,right:0,done:false});
+let S=fresh(),mode='title',B=null,CH=[];
+const KEY='joyous-rpg-v1';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}ui()}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.q!=null?s:null}catch(e){return null}}
+
+// ---- 대화창 ----
+const MW=$('#mw'),MT=$('#mt'),MC=$('#mc');
+function msg(who,txt,ch){MW.textContent=who||'';MW.hidden=!who;MT.textContent=txt;CH=ch||[];MC.innerHTML='';CH.forEach((c,i)=>{const b=document.createElement('button');b.textContent=(CH.length>1?(i+1)+'. ':'')+c.l;b.onclick=()=>pick(i);MC.appendChild(b)})}
+function pick(i){const c=CH[i];if(!c)return;CH=[];c.f()}
+function idle(){if(mode==='walk')msg('',`${F[S.floor].name}\n지금 할 일: ${Q[S.q]?Q[S.q].d():'완료!'}`)}
+function say(lines,done){mode='dialog';let i=0;const nx=()=>{if(i>=lines.length){mode='walk';if(done)done();if(mode==='walk')idle();return}const [w,t]=lines[i++];msg(w,t,[{l:i<lines.length?'다음':'닫기',f:nx}])};nx()}
+function ask(who,q,cb){mode='dialog';const sh=shuf(q.o.slice());msg(who,q.q,sh.map(o=>({l:o,f:()=>{mode='walk';idle();cb(o===q.o[0],q.o[0])}})))}
+function give(it){if(!S.items.includes(it))S.items.push(it)}
+function adv(n){S.q=n;save()}
+
+// ---- 이야기 ----
+function talk(n){const N=n.n,id=n.id;
+ if(n.fr)return friend(n);
+ if(STAMPS.includes(id)&&S.q===2&&!S.stamps.includes(id)){S.stamps.push(id);save();
+  return say([[N,DEPT[id]],['',`'${N.replace(' 선생님','').replace(' 청년','').replace(' 리더','')}' 도장을 받았다! (${S.stamps.length}/7)`]],()=>{if(S.stamps.length===7){give('다음세대 도장판');adv(3);say([['','도장판을 다 채웠다! 3층 본당의 기도팀장이 찾고 있대요.']])}})}
+ switch(id){
+ case 'newfam':
+  if(S.q===0)return say([[N,'조이어스교회에 오신 걸 환영해요! 저희는 서울 한남동에 있는 교회예요.'],[N,'새가족 등록카드 작성 완료! 이번 주 주보랑 새가족 배지를 드릴게요.'],['','주보와 새가족 배지를 받았다!'],[N,'오른쪽 위 엘리베이터로 다른 층에 갈 수 있어요. 3층 본당 예배위원님이 예배 시간을 알려 주실 거예요.'],[N,'아, 계단과 복도엔 가끔 걱정이나 게으름 같은 녀석들이 나와요. 말씀 퀴즈로 이겨내세요!']],()=>{give('주보');give('새가족 배지');adv(1)});
+  if(S.q===7)return say([[N,'성탄세례를 신청하시려고요? 그동안 정말 많은 곳을 다녀오셨네요.'],[N,'예배 시간도, 다음세대도, 기도회와 선교훈련까지… 이제 조이어스 가족이에요.'],['','성탄세례 신청서를 냈다!']],ending);
+  return say([[N,'성탄세례 신청도 받고 있어요. 그 전에 지금 할 일부터 해 볼까요?'],['',Q[S.q].d()]]);
+ case 'guide':return say([[N,'주일예배는 1부 08:30, 2부 10:50, 3부 13:00이에요. 모두 3층 본당에서 드려요.'],[N,'주중에는 새벽기도회(월~금 05:20), 수요기도회(수 10:20), 목요기도회(목 19:00)가 있어요.']]);
+ case 'history':return say([[N,'올해로 조이어스교회가 창립 18주년을 맞았어요. 열여덟 해를 인도하신 하나님께 감사드려요.'],[N,'주소는 서울시 용산구 독서당로 98(한남동)이에요. 지금은 비전센터 건축을 위해 함께 기도하고 있답니다.']]);
+ case 'usher':
+  if(S.q===1){const qs=POOL.slice(0,3);const step=i=>{if(i===3){give('예배자의 옷');S.mhp+=10;S.hp=S.mhp;adv(2);return say([[N,'완벽해요! 이제 예배 시간은 걱정 없겠네요.'],['','예배자의 옷을 받았다! 최대 체력 +10'],[N,'다음세대 부서들도 둘러보세요. 선생님들께 도장 7개를 받아 오면 좋은 일이 있을 거예요.']])}
+   ask(N,qs[i],(ok,a)=>ok?say([[N,'딩동댕! 맞아요.']],()=>step(i+1)):say([[N,`아쉬워요. 정답은 ${a}이에요. 다시 한 번 물어볼게요!`]],()=>step(i)))};
+   return say([[N,'어서 오세요, 여기가 본당이에요. 예배 시간 퀴즈 세 문제, 준비됐나요?']],()=>step(0))}
+  return say([[N,'11월 29일부터 대림절이 시작됐어요. 성탄을 기다리며 함께 예배해요.']]);
+ case 'prayer':
+  if(S.q===3)return say([[N,'GAGA기도회는 토요일 새벽 05:20에 이 본당에서 모여요. 선교지를 품고 기도하지요.'],[N,'그런데… 새벽마다 새벽잠 거인이 성도들의 발목을 붙잡아요. 함께 이겨내 줄래요?']],()=>battle(BOSS.giant,()=>{give('기도의 등불');adv(4);say([[N,'해냈어요! 이 기도의 등불을 가져가세요.'],[N,'대림절이니 강단 앞 초 네 개에 불을 밝혀 줄래요? 초 앞에서 A를 누르면 돼요.']])}));
+  return say([[N,'2026-2027 세이레기도회 소식 들었어요? 21일 동안 함께 기도로 새해를 준비해요.']]);
+ case 'one':
+  if(S.q===5&&!S.inv){S.inv=true;save();return say([[N,'전도축제 In His Light가 계속되고 있어!'],[N,'교회에 처음 온 친구 세 명이 길을 잃었대. 2층, 4층, 7층 어딘가에 있을 거야. 친구들의 궁금증에 답해 주고 초대해 줄래?']])}
+  if(S.q===5&&S.friends.length===3)return say([[N,'세 명 모두 데려왔구나! 덕분에 축제가 더 환해졌어.'],['','In His Light 배지를 받았다!'],[N,'4층 선교팀장님이 JMT 선교훈련 지원자를 찾고 계셔. 가 봐!']],()=>{give('In His Light 배지');adv(6)});
+  if(S.q===5)return say([[N,`아직 ${3-S.friends.length}명 남았어. 2·4·7층을 잘 살펴봐!`]]);
+  return say([[N,DEPT.one]]);
+ case 'mission':
+  if(S.q===6)return say([[N,'JMT 선교훈련에 지원하러 왔군요! GAGA 선교지 소식을 보면 가슴이 뛰지요.'],[N,'마지막 관문은 두려움의 벽이에요. 말씀으로 넘어 보세요!']],()=>battle(BOSS.wall,()=>{give('JMT 수료증');adv(7);say([[N,'두려움의 벽을 넘었어요! JMT 수료증이에요.'],[N,'이제 1층 새가족팀에 가서 성탄세례를 신청해 보세요.']])}));
+  return say([[N,'GAGA 선교지 소식은 홈페이지에서도 볼 수 있어요. 늘 기도해 주세요.']]);
+ }
+ if(DEPT[id])return say([[N,DEPT[id]]]);
+}
+function friend(n){if(S.friends.includes(n.id))return;
+ say([[n.n,'저… 오늘 처음 와 봤는데 하나 물어봐도 돼요?']],()=>ask(n.n,rq(),ok=>{if(ok){S.friends.push(n.id);give(`초대장 ${S.friends.length}장`);save();say([[n.n,'오, 고마워요! 이번 주일에 꼭 올게요.'],['',`친구를 초대했다! (${S.friends.length}/3)`]])}else say([[n.n,'음… 잘 모르시는 것 같아요. 나중에 다시 물어볼게요.']])}))}
+function candle(x){
+ if(S.q!==4)return say([['','대림절 초가 놓여 있다.'+(S.lit.includes(x)?' 불이 따뜻하게 타오른다.':'')]]);
+ if(S.lit.includes(x))return say([['','이미 불을 밝힌 초예요.']]);
+ S.lit.push(x);save();
+ say([['',`${S.lit.length}번째 초에 불을 밝혔다. '${ADV[S.lit.length-1]}'의 초!`]],()=>{if(S.lit.length===4){give('대림절 촛불');adv(5);say([['','네 개의 초가 모두 빛난다. 성탄이 가까이 왔어요.'],['','9층 조이원 리더가 도움을 청하고 있대요.']])}})}
+function ending(){S.done=true;save();mode='end';$('#end').hidden=false;
+ msg('','2026년 12월, 조이어스교회 순례를 모두 마쳤어요!\n'+`레벨 ${S.lv} · 이겨낸 싸움 ${S.wins}번 · 말씀 정답 ${S.right}개`+'\n이제 비전센터를 향한 다음 여정이 기다려요.',[{l:'처음부터 다시',f:newGame}])}
+
+// ---- 이동 ----
+const DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+const vis=n=>!n.fr||(S.q===5&&S.inv&&!S.friends.includes(n.id));
+const npcAt=(x,y)=>F[S.floor].npcs.find(n=>vis(n)&&n.x===x&&n.y===y);
+let lastMove=0;
+function move(d){if(mode!=='walk')return;const t=performance.now();if(t-lastMove<110)return;lastMove=t;
+ S.dir=d;const [dx,dy]=DIR[d],nx=S.x+dx,ny=S.y+dy,ch=F[S.floor].g[ny][nx];
+ if(!'.,dE'.includes(ch)||npcAt(nx,ny))return;
+ if(ch==='E'&&S.q<1)return say([['','엘리베이터는 새가족 등록을 마친 뒤 탈 수 있어요. 안내데스크로 가 볼까요?']]);
+ S.x=nx;S.y=ny;
+ if(ch==='E')return elev();
+ if(S.floor!==1&&S.q>=1){if(S.grace>0)S.grace--;else if(Math.random()<.08){const m=MON[ri(0,3)],k=1+.15*(S.lv-1)+.05*S.q;return battle({...m,hp:Math.round(m.hp*k),atk:Math.round(m.atk*(1+.08*S.q))})}}
+ save()}
+function act(){if(mode==='dialog'||mode==='battle'||mode==='end'){if(CH.length===1)pick(0);return}
+ if(mode!=='walk')return;const [dx,dy]=DIR[S.dir];let tx=S.x+dx,ty=S.y+dy;const g=F[S.floor].g;
+ if(g[ty][tx]==='T'){tx+=dx;ty+=dy}const n=npcAt(tx,ty);if(n)return talk(n);if(g[ty]&&g[ty][tx]==='c')candle(tx)}
+function elev(){mode='menu';const e=$('#evg');e.innerHTML='';FL.forEach(([k,l])=>{const b=document.createElement('button');b.innerHTML=`${k}층<small>${l}</small>`;if(k===S.floor)b.className='here';b.onclick=()=>go(k);e.appendChild(b)});$('#ev').hidden=false;e.firstChild.focus()}
+function go(k){$('#ev').hidden=true;S.floor=k;[S.x,S.y]=F[k].spawn;S.dir='left';S.grace=4;mode='walk';$('#fn').textContent=F[k].name;idle();save();focusGame()}
+
+// ---- 전투 ----
+function battle(m,win){mode='battle';B={m:{...m,mhp:m.hp},win,fl:0};$('#bt').hidden=false;$('#mn').textContent=m.n;bUpd();bMenu(`${m.n}이(가) 나타났다!`)}
+function bUpd(){$('#mhp').style.width=Math.max(0,B.m.hp/B.m.mhp*100)+'%';$('#bhp').style.width=Math.max(0,S.hp/S.mhp*100)+'%';$('#bhpt').textContent=`${Math.max(0,S.hp)}/${S.mhp}`;$('#blv').textContent=S.lv;ui()}
+function bMenu(t){msg('',t+'\n무엇을 할까요?',[{l:'말씀 (퀴즈 공격)',f:bWord},{l:'찬양 (확실한 공격)',f:()=>hit(S.atk+ri(0,3),'찬양을 올렸다!')},{l:'기도 (체력 회복)',f:bPray},{l:'물러서기',f:bRun}])}
+function bWord(){const q=rq(),sh=shuf(q.o.slice());msg('말씀 퀴즈',q.q,sh.map(o=>({l:o,f:()=>{if(o===q.o[0]){S.right++;hit(S.atk*2+ri(0,4),'정답! 말씀의 힘이 강하게 닿았다!')}else enemy(`아쉬워요. 정답은 '${q.o[0]}'.`)}})))}
+function hit(d,t){B.m.hp-=d;B.fl=performance.now()+250;bUpd();t+=` ${d}의 피해!`;if(B.m.hp<=0)winB(t);else enemy(t)}
+function bPray(){const h=Math.round(S.mhp*.4);S.hp=Math.min(S.mhp,S.hp+h);bUpd();enemy(`기도로 새 힘을 얻었다. 체력 +${h}`)}
+function bRun(){if(B.m.boss)return enemy('이 싸움은 피할 수 없어요!');if(Math.random()<.7){msg('','무사히 물러섰다.',[{l:'계속',f:closeB}])}else enemy('물러서지 못했다!')}
+function enemy(t){msg('',t,[]);setTimeout(()=>{if(!B)return;const d=Math.max(1,B.m.atk+ri(-1,2));S.hp-=d;$('#scr').classList.remove('shake');void $('#scr').offsetWidth;$('#scr').classList.add('shake');bUpd();
+ if(S.hp<=0)msg('',`${t}\n${B.m.n}의 공격! 힘이 다했어요…\n1층 로비에서 쉬며 회복했어요.`,[{l:'계속',f:()=>{S.hp=S.mhp;S.floor=1;[S.x,S.y]=F[1].spawn;$('#fn').textContent=F[1].name;closeB()}}]);
+ else bMenu(`${t}\n${B.m.n}의 공격! ${d}의 피해를 입었다.`)},750)}
+function winB(t){const e=B.m.exp;S.exp+=e;S.wins++;let up=false;while(S.exp>=S.lv*20){S.exp-=S.lv*20;S.lv++;S.mhp+=8;S.atk+=2;S.hp=S.mhp;up=true}bUpd();
+ msg('',`${t}\n${B.m.n}을(를) 이겨냈다! 경험치 +${e}`+(up?`\n레벨 업! Lv ${S.lv}, 체력과 믿음이 자랐다.`:''),[{l:'계속',f:()=>{const w=B.win;closeB();w&&w()}}])}
+function closeB(){$('#bt').hidden=true;B=null;mode='walk';S.grace=7;idle();save();focusGame()}
+
+// ---- 그리기 ----
+function fl(px,py,x,y){cx.fillStyle=(x+y)%2?'#eadcc4':'#e2d1b5';cx.fillRect(px,py,T,T);cx.fillStyle='rgba(120,90,60,.12)';cx.fillRect(px,py+T-2,T,2)}
+function tile(ch,x,y,t){const px=x*T,py=y*T;
+ switch(ch){
+ case '#':cx.fillStyle='#4a3a2e';cx.fillRect(px,py,T,T);cx.fillStyle='#6b5443';cx.fillRect(px,py,T,7);cx.fillStyle='#3a2c22';cx.fillRect(px,py+T-3,T,3);break;
+ case ',':cx.fillStyle='#a51f28';cx.fillRect(px,py,T,T);cx.fillStyle='#bf3740';cx.fillRect(px+2,py+2,T-4,T-4);break;
+ case 'T':fl(px,py,x,y);cx.fillStyle='#6e4126';cx.fillRect(px,py+8,T,20);cx.fillStyle='#9c6a43';cx.fillRect(px,py+8,T,6);break;
+ case 'P':fl(px,py,x,y);cx.fillStyle='#5e3520';cx.fillRect(px+1,py+10,T-2,16);cx.fillStyle='#8f5a35';cx.fillRect(px+1,py+10,T-2,6);break;
+ case 'A':cx.fillStyle='#f6efe0';cx.fillRect(px,py,T,T);cx.fillStyle='#e0a526';cx.fillRect(px,py+T-6,T,6);cx.fillStyle='#fffaf0';cx.fillRect(px,py,T,4);break;
+ case 'p':fl(px,py,x,y);cx.fillStyle='#9c5a3c';cx.fillRect(px+10,py+20,12,10);cx.fillStyle='#3f8f4a';cx.beginPath();cx.arc(px+16,py+15,9,0,7);cx.fill();cx.fillStyle='#5fb26a';cx.beginPath();cx.arc(px+13,py+12,4,0,7);cx.fill();break;
+ case 'c':{fl(px,py,x,y);cx.fillStyle='#c9a227';cx.fillRect(px+8,py+26,16,4);cx.fillStyle=x===8?'#e58fb0':'#6b3fa0';cx.fillRect(px+12,py+8,8,18);cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(px+12,py+8,2,18);
+  if(S.lit.includes(x)){const f=Math.sin(t/120+x)*1.5;cx.fillStyle='rgba(255,200,80,.25)';cx.beginPath();cx.arc(px+16,py+4,10,0,7);cx.fill();cx.fillStyle='#ffb703';cx.beginPath();cx.ellipse(px+16,py+3,3,6+f,0,0,7);cx.fill();cx.fillStyle='#fff3b0';cx.beginPath();cx.ellipse(px+16,py+5,1.5,3,0,0,7);cx.fill()}
+  else if(S.q===4){cx.fillStyle=`rgba(224,165,38,${.5+.5*Math.sin(t/200)})`;cx.fillRect(px+14,py+1,4,4)}break}
+ case 'E':cx.fillStyle='#7d868e';cx.fillRect(px,py,T,T);cx.fillStyle='#b5bec6';cx.fillRect(px+3,py+3,12,T-3);cx.fillRect(px+17,py+3,12,T-3);cx.fillStyle='#e0a526';cx.beginPath();cx.moveTo(px+16,py+6);cx.lineTo(px+11,py+12);cx.lineTo(px+21,py+12);cx.fill();break;
+ case 'D':cx.fillStyle='#4a3a2e';cx.fillRect(px,py,T,T);cx.fillStyle='#8a5a3b';cx.fillRect(px+2,py,T-4,T);cx.fillStyle='#e0a526';cx.fillRect(x===7?px+T-8:px+5,py+12,3,6);break;
+ case 'd':fl(px,py,x,y);cx.fillStyle='#b99c78';cx.fillRect(px,py,T,4);break;
+ default:fl(px,py,x,y)}}
+function person(x,y,body,dir,bob,hair){const px=x*T+16,py=y*T+17+bob;
+ cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(px,y*T+29,9,3,0,0,7);cx.fill();
+ cx.fillStyle=body;cx.fillRect(px-8,py-1,16,12);cx.fillStyle='rgba(255,255,255,.25)';cx.fillRect(px-8,py-1,16,3);
+ cx.fillStyle='#3b2a20';cx.fillRect(px-6,py+11,5,3);cx.fillRect(px+1,py+11,5,3);
+ cx.fillStyle='#f2c9a0';cx.beginPath();cx.arc(px,py-7,7,0,7);cx.fill();
+ cx.fillStyle=hair||'#2d1f16';cx.beginPath();cx.arc(px,py-9,7,Math.PI,0);cx.fill();if(dir==='up'){cx.beginPath();cx.arc(px,py-7,7,0,7);cx.fill()}
+ if(dir!=='up'){cx.fillStyle='#1b120c';const o=dir==='left'?-3:dir==='right'?3:0;cx.fillRect(px-3+o,py-7,2,2);cx.fillRect(px+2+o,py-7,2,2)}}
+function target(n){const id=n.id;return S.q===0&&id==='newfam'||S.q===1&&id==='usher'||S.q===2&&STAMPS.includes(id)&&!S.stamps.includes(id)||S.q===3&&id==='prayer'||S.q===5&&(!S.inv?id==='one':S.friends.length<3?!!n.fr:id==='one')||S.q===6&&id==='mission'||S.q===7&&id==='newfam'}
+function bubble(x,y,t){const px=x*T+16,py=y*T-6+Math.sin(t/180)*2;cx.fillStyle='#e0a526';cx.beginPath();cx.arc(px,py,7,0,7);cx.fill();cx.fillStyle='#2b1d18';cx.fillRect(px-1,py-4,2,5);cx.fillRect(px-1,py+2,2,2)}
+function draw(t){const f=F[S.floor];
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)tile(f.g[y][x],x,y,t);
+ const all=f.npcs.filter(vis).map(n=>({...n,p:0})).concat([{x:S.x,y:S.y,c:'#e0a526',me:1}]).sort((a,b)=>a.y-b.y);
+ all.forEach(n=>{if(n.me)person(n.x,n.y,'#e0a526',S.dir,0,'#5a2d0c');else{person(n.x,n.y,n.c,'down',Math.sin(t/400+n.x)*1,'#2d1f16');if(target(n))bubble(n.x,n.y,t)}});
+ if(B)drawMon(t)}
+function eyes(x,y,sl){if(sl){bx.strokeStyle='#1b120c';bx.lineWidth=3;bx.beginPath();bx.moveTo(x-18,y);bx.lineTo(x-6,y);bx.moveTo(x+6,y);bx.lineTo(x+18,y);bx.stroke();return}
+ bx.fillStyle='#fff';bx.beginPath();bx.arc(x-12,y,8,0,7);bx.arc(x+12,y,8,0,7);bx.fill();bx.fillStyle='#1b120c';bx.beginPath();bx.arc(x-10,y+2,4,0,7);bx.arc(x+14,y+2,4,0,7);bx.fill()}
+function drawMon(t){const m=B.m,c=bx,X=160,Y=96+Math.sin(t/300)*4;c.clearRect(0,0,320,170);
+ c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(X,152,m.boss?80:56,9,0,0,7);c.fill();
+ c.globalAlpha=t<B.fl&&Math.floor(t/50)%2?.35:1;c.fillStyle=m.c;
+ if(m.k==='slime'){c.beginPath();c.ellipse(X,Y+30,58,52,0,Math.PI,0);c.lineTo(X+58,Y+46);c.lineTo(X-58,Y+46);c.fill();eyes(X,Y+12)}
+ else if(m.k==='snail'){c.fillRect(X-70,Y+28,120,20);c.fillStyle='#8a6a1a';c.beginPath();c.arc(X+8,Y+12,38,0,7);c.fill();c.strokeStyle=m.c;c.lineWidth=5;c.beginPath();for(let a=0;a<12;a+=.3)c.lineTo(X+8+Math.cos(a)*a*3,Y+12+Math.sin(a)*a*3);c.stroke();c.fillStyle=m.c;c.fillRect(X-66,Y-4,5,32);c.fillRect(X-52,Y-4,5,32);eyes(X-57,Y-6,1)}
+ else if(m.k==='bat'){c.beginPath();c.moveTo(X-30,Y);c.lineTo(X-100,Y-30+Math.sin(t/90)*10);c.lineTo(X-80,Y+10);c.lineTo(X-30,Y+20);c.moveTo(X+30,Y);c.lineTo(X+100,Y-30+Math.sin(t/90)*10);c.lineTo(X+80,Y+10);c.lineTo(X+30,Y+20);c.fill();c.beginPath();c.arc(X,Y+5,34,0,7);c.fill();eyes(X,Y)}
+ else if(m.k==='cloud'){[[-36,8,26],[0,-6,34],[36,8,26],[0,18,30]].forEach(([a,b,r])=>{c.beginPath();c.arc(X+a,Y+b,r,0,7);c.fill()});c.fillStyle='#5aa9e6';for(let i=0;i<4;i++)c.fillRect(X-36+i*24,Y+50+((t/8+i*13)%30),3,9);eyes(X,Y+6)}
+ else if(m.k==='giant'){c.beginPath();c.ellipse(X,Y+10,86,62,0,0,7);c.fill();c.fillStyle='#6b4f8f';c.beginPath();c.moveTo(X-40,Y-40);c.lineTo(X+10,Y-90);c.lineTo(X+40,Y-40);c.fill();eyes(X,Y,1);c.fillStyle='#fff';c.font='20px Jua';c.fillText('Z',X+70,Y-40-(t/20%20));c.fillText('z',X+90,Y-60-(t/25%20))}
+ else{c.fillRect(X-90,Y-50,180,104);c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=3;for(let r=0;r<5;r++){c.beginPath();c.moveTo(X-90,Y-50+r*21);c.lineTo(X+90,Y-50+r*21);c.stroke();for(let k=0;k<5;k++){const bxp=X-90+k*40+(r%2?20:0);c.beginPath();c.moveTo(bxp,Y-50+r*21);c.lineTo(bxp,Y-29+r*21);c.stroke()}}eyes(X,Y)}
+ c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.ellipse(X-24,Y-10,16,8,-.5,0,7);c.fill();c.globalAlpha=1}
+function loop(t){draw(t);requestAnimationFrame(loop)}
+
+// ---- 패널 ----
+function ui(){$('#slv').textContent=S.lv;$('#shp').style.width=Math.max(0,S.hp/S.mhp*100)+'%';$('#shpt').textContent=`${Math.max(0,S.hp)} / ${S.mhp}`;$('#sexp').style.width=(S.exp/(S.lv*20)*100)+'%';$('#satk').textContent=S.atk;$('#sr').textContent=S.right;
+ const cur=Q[S.q];$('#qt').textContent=S.done?'순례 완료!':cur.t;$('#qd').textContent=S.done?'성탄세례 신청까지 모두 마쳤어요.':cur.d();
+ $('#ql').innerHTML=Q.map((q,i)=>`<li class="${i<S.q||S.done?'ok':i===S.q?'cur':''}">${i+1}. ${q.t}</li>`).join('');
+ const it=$('#it');it.innerHTML='';S.items.forEach(s=>{const e=document.createElement('span');e.textContent=s;it.appendChild(e)})}
+
+// ---- 시작 ----
+function newGame(){S=fresh();$('#end').hidden=$('#ti').hidden=$('#bt').hidden=$('#ev').hidden=true;B=null;$('#fn').textContent=F[1].name;mode='walk';save();
+ say([['','2026년 12월 첫 주일, 한남동 조이어스교회.'],['','처음 교회를 찾은 당신의 순례가 시작됩니다. 방향키로 움직이고, 사람 앞에서 스페이스나 A를 눌러 말을 걸어요.'],['','머리 위에 금빛 느낌표가 있는 사람이 지금 만나야 할 사람이에요.'],['','대화창이 떠 있는 동안에는 움직일 수 없어요. 스페이스나 \'다음\' 버튼으로 대화를 넘긴 뒤 방향키를 눌러 보세요.']]);focusGame()}
+$('#bNew').onclick=newGame;
+const sv=load();if(sv&&!sv.done){$('#bCon').hidden=false;$('#bCon').onclick=()=>{S=Object.assign(fresh(),sv);$('#ti').hidden=true;mode='walk';$('#fn').textContent=F[S.floor].name;idle();ui();focusGame()}}
+let armed=0;$('#rst').onclick=()=>{if(Date.now()-armed<3000){$('#rst').textContent='처음부터 다시 하기';newGame()}else{armed=Date.now();$('#rst').textContent='한 번 더 누르면 처음부터 시작해요'}};
+const KM={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right',W:'up',S:'down',A:'left',D:'right'};
+const KC={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right'};
+function focusGame(){try{window.focus();cv.focus({preventScroll:true})}catch(e){}$('#pz').hidden=true}
+$('#scr').addEventListener('pointerdown',e=>{if(e.target===cv||e.target.id==='pz'){focusGame()}});
+$('#pz').onclick=focusGame;
+addEventListener('blur',()=>{if(mode==='walk')$('#pz').hidden=false});
+addEventListener('focus',()=>{$('#pz').hidden=true});
+document.addEventListener('keydown',e=>{const dk=KM[e.key]||KC[e.code];
+ if(dk){e.preventDefault();$('#pz').hidden=true;
+  if(mode==='walk'){move(dk);return}
+  if(mode==='dialog'||mode==='battle'||mode==='end'){const b=MC.firstChild;if(b){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge')}}
+  return}
+ if(e.target.tagName==='BUTTON'&&(e.key==='Enter'||e.key===' '))return;
+ if(e.key===' '||e.key==='Enter'||e.key==='z'){if(mode!=='title'&&mode!=='menu'){e.preventDefault();act()}return}
+ if(/^[1-9]$/.test(e.key)){const n=+e.key;if(mode==='menu'){const f=FL.find(v=>v[0]===n);if(f)go(n)}else if(CH.length>1)pick(n-1)}
+ if(e.key==='Escape'&&mode==='menu')go(S.floor)});
+document.querySelectorAll('.dp button').forEach(b=>{let iv;const st=e=>{e.preventDefault();move(b.dataset.d);clearInterval(iv);iv=setInterval(()=>move(b.dataset.d),140)};const sp=()=>clearInterval(iv);b.addEventListener('pointerdown',st);['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,sp))});
+$('#ab').onclick=act;
+ui();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
