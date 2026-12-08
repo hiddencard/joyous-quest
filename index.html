@@ -31,7 +31,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 <header class="top">
   <h1>조이어스 순례기</h1>
-  <p>한남동 조이어스교회 건물을 누비며 예배 시간과 부서, 12월 소식을 익히는 도트 RPG예요. 걱정과 두려움은 말씀 퀴즈로 이겨내요.</p>
+  <p>한남동 조이어스교회 건물을 누비며 예배 시간과 부서, 12월 소식을 익히는 도트 RPG예요. 층마다 『천로역정』의 장소가 펼쳐지고, 크리스천과 길동무 50여 명이 기다려요.</p>
 </header>
 
 <style>
@@ -99,7 +99,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <canvas id="cv" width="512" height="352" tabindex="0" aria-label="교회 건물 지도. 방향키로 이동"></canvas>
     <div class="ov" id="ti">
       <h2>조이어스 순례기</h2>
-      <p>2026년 12월 첫 주, 처음 조이어스교회를 찾은 당신. 여덟 가지 퀘스트를 마치고 성탄세례를 신청해 보세요.</p>
+      <p>2026년 12월 첫 주, 처음 조이어스교회를 찾은 당신. 교회의 여덟 퀘스트와 천로역정 순례길, 두 길을 함께 걸어요.</p>
       <div class="tb"><button class="btn" id="bNew">새로 시작</button><button class="btn alt" id="bCon" hidden>이어하기</button></div>
     </div>
     <div class="ov" id="ev" hidden><h3>몇 층으로 갈까요?</h3><div class="evg" id="evg"></div></div>
@@ -109,7 +109,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <div class="hp"><b>나 Lv<span id="blv">1</span></b><div class="meter me"><i id="bhp"></i></div><span id="bhpt"></span></div>
     </div>
     <button class="ov" id="pz" hidden>게임 화면을 눌러 주세요<small>그래야 방향키가 게임으로 들어와요</small></button>
-    <div class="ov" id="end" hidden><h2>성탄세례 신청 완료!</h2><p>순례를 모두 마쳤어요</p></div>
+    <div class="ov" id="end" hidden><h2 id="endT">성탄세례 신청 완료!</h2><p id="endS">순례를 모두 마쳤어요</p></div>
   </div>
   <div class="msg" aria-live="polite"><span class="who" id="mw" hidden></span><p id="mt">새로 시작을 눌러 주세요.</p><div id="mc"></div></div>
   <div class="pad">
@@ -144,10 +144,17 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .chips:empty::after{content:"아직 받은 물건이 없어요";color:var(--mut);font-size:14px}
 .foot{font-size:13px;color:var(--mut);margin:0}
 .foot a{color:var(--teal)}
+.now small{color:#ffd0c2;font-size:13px}
+.pp{background:var(--teal)}.pp small{color:#c9f1ef}.pp p{color:#e3fbfa}
+.cx{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.cx button{min-height:32px;border-radius:8px;border:1px solid var(--line);background:light-dark(#eef8f7,#16302f);color:var(--ink);font-family:"Noto Sans KR";font-size:13px;padding:2px 8px}
+.cx button.no{background:transparent;color:var(--mut);cursor:default}
+.cx button.p2{background:light-dark(#fdeef2,#3a1c26)}
 .rst{min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:6px 14px;width:100%}
 </style>
 <aside class="side">
-  <div class="card now"><h3 id="qt">새가족 등록</h3><p id="qd"></p></div>
+  <div class="card now"><small>교회 퀘스트</small><h3 id="qt">새가족 등록</h3><p id="qd"></p></div>
+  <div class="card now pp"><small id="pn">천로역정 순례길 1/11</small><h3 id="pt">전도자를 만나요</h3><p id="pd"></p></div>
   <div class="card"><h3>나의 상태</h3>
     <div class="st">
       <span>레벨</span><b id="slv">1</b>
@@ -159,8 +166,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   </div>
   <div class="card"><h3>퀘스트</h3><ul class="ql" id="ql"></ul></div>
   <div class="card"><h3>가방</h3><div class="chips" id="it"></div></div>
+  <div class="card"><h3>순례자 도감 <span id="cxn">0/0</span></h3><p class="foot">만난 인물을 누르면 소개가 대화창에 나와요.</p><div class="cx" id="cx"></div></div>
   <button class="rst" id="rst">처음부터 다시 하기</button>
-  <p class="foot">예배 시간·부서·소식은 <a href="http://joyous.or.kr">joyous.or.kr</a> 홈페이지(2026년 12월 7일 기준)에서 가져왔어요. 등장인물과 건물 내부 배치는 게임용으로 지어냈어요.</p>
+  <p class="foot">예배 시간·부서·소식은 <a href="http://joyous.or.kr">joyous.or.kr</a> 홈페이지(2026년 12월 7일 기준)에서 가져왔어요. 교회 등장인물과 건물 내부 배치는 게임용으로 지어냈어요. 천로역정 인물과 줄거리는 존 버니언의 원작(1678·1684)을 바탕으로 쉽게 풀어 썼어요.</p>
 </aside>
 </main>
 
@@ -174,23 +182,103 @@ const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a
 function base(){const g=[];for(let y=0;y<H;y++){g.push([]);for(let x=0;x<W;x++)g[y].push(y==0||y==H-1||x==0||x==W-1?'#':'.')}return g}
 function R(g,x1,y1,x2,y2,c){for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++)g[y][x]=c}
 
-// ---- 지도 ----
+// ---- 지도 (교회 층 + 천로역정 장소) ----
 const F={};
 {const g=base();R(g,5,3,8,3,'T');R(g,5,6,10,8,',');g[1][1]=g[9][1]=g[9][13]='p';g[10][7]=g[10][8]='D';g[1][14]='E';
-F[1]={name:'1층 로비',g,spawn:[14,2],npcs:[{id:'guide',x:6,y:2,c:'#7b8794',n:'안내위원'},{id:'newfam',x:7,y:2,c:'#0f8b8d',n:'새가족팀'},{id:'history',x:2,y:5,c:'#8a6d3b',n:'발자취 안내'}]}}
-{const g=base();R(g,1,6,14,6,'#');R(g,5,1,5,5,'#');R(g,10,1,10,5,'#');g[6][3]=g[6][8]=g[6][12]='d';R(g,1,1,4,5,',');R(g,6,1,9,5,',');R(g,12,2,13,2,'P');g[9][1]='p';g[8][14]='E';
-F[2]={name:'2층 · 조이패밀리 · 조이플키즈 · 기쁨홀',g,spawn:[13,8],npcs:[{id:'fam',x:2,y:2,c:'#f28c8c',n:'조이패밀리 선생님'},{id:'kids',x:7,y:2,c:'#f2b84b',n:'조이플키즈 선생님'},{id:'school3',x:11,y:4,c:'#5aa9e6',n:'조이스쿨III 선생님'},{id:'dream',x:14,y:4,c:'#6b5b95',n:'드림 청년'},{id:'f1',x:4,y:8,c:'#9bc53d',n:'두리번거리는 친구',fr:1}]}}
-{const g=base();R(g,5,1,10,1,'A');[6,7,8,9].forEach(x=>g[2][x]='c');[4,6,8].forEach(y=>{R(g,2,y,6,y,'P');R(g,9,y,13,y,'P')});g[9][14]='E';
-F[3]={name:'3층 · 본당',g,spawn:[13,9],npcs:[{id:'usher',x:7,y:9,c:'#7b8794',n:'예배위원'},{id:'prayer',x:1,y:2,c:'#c2410c',n:'기도팀장'}]}}
+F[1]={name:'1층 로비 · 멸망의 도시와 좁은 문',g,spawn:[14,2],npcs:[
+ {id:'guide',x:6,y:2,c:'#7b8794',n:'안내위원'},{id:'newfam',x:7,y:2,c:'#0f8b8d',n:'새가족팀'},{id:'history',x:2,y:5,c:'#8a6d3b',n:'발자취 안내'},
+ {id:'evangelist',x:3,y:2,c:'#3d5a80',n:'전도자',h:'#9e9e9e'},{id:'christian',x:11,y:4,c:'#8d6e63',n:'크리스천',k:'pack'},
+ {id:'obstinate',x:1,y:7,c:'#6d4c41',n:'고집쟁이'},{id:'pliable',x:2,y:8,c:'#a1887f',n:'변덕쟁이'},
+ {id:'wiseman',x:12,y:7,c:'#455a64',n:'세속현자',h:'#d0d0d0'},{id:'goodwill',x:6,y:9,c:'#efe6cf',n:'문지기 선의'}]}}
+{const g=base();R(g,1,6,14,6,'#');R(g,5,1,5,5,'#');R(g,10,1,10,5,'#');g[6][3]=g[6][8]=g[6][12]='d';R(g,1,1,4,5,',');R(g,6,1,9,5,',');R(g,12,2,13,2,'P');R(g,5,8,9,9,'S');g[9][1]='p';g[8][14]='E';
+F[2]={name:'2층 · 다음세대 · 낙심의 늪 · 해석자의 집',g,spawn:[13,8],npcs:[
+ {id:'fam',x:2,y:2,c:'#f28c8c',n:'조이패밀리 선생님'},{id:'kids',x:7,y:2,c:'#f2b84b',n:'조이플키즈 선생님'},{id:'school3',x:11,y:4,c:'#5aa9e6',n:'조이스쿨III 선생님'},{id:'dream',x:14,y:4,c:'#6b5b95',n:'드림 청년'},{id:'f1',x:4,y:8,c:'#9bc53d',n:'두리번거리는 친구',fr:1},
+ {id:'interpreter',x:14,y:1,c:'#5d4037',n:'해석자',h:'#bdbdbd'},{id:'christiana',x:3,y:4,c:'#d81b60',n:'크리스티아나'},{id:'sons',x:1,y:4,c:'#ffb74d',n:'네 아들'},{id:'mercy',x:8,y:4,c:'#ba68c8',n:'자비'},
+ {id:'help',x:10,y:8,c:'#43a047',n:'도움'},{id:'formalist',x:1,y:7,c:'#90a4ae',n:'형식주의자'},{id:'hypocrisy',x:2,y:7,c:'#78909c',n:'위선자'},{id:'feeblemind',x:12,y:9,c:'#bcaaa4',n:'연약한마음'}]}}
+{const g=base();R(g,5,1,10,1,'A');[6,7,8,9].forEach(x=>g[2][x]='c');[4,6,8].forEach(y=>{R(g,2,y,6,y,'P');R(g,9,y,13,y,'P')});g[2][12]='X';g[9][14]='E';
+F[3]={name:'3층 본당 · 십자가와 아름다운 궁전',g,spawn:[13,9],npcs:[
+ {id:'usher',x:7,y:9,c:'#7b8794',n:'예배위원'},{id:'prayer',x:1,y:2,c:'#c2410c',n:'기도팀장'},
+ {id:'shining',x:14,y:2,c:'#fffbe6',n:'빛나는 자들',k:'glow'},{id:'sleepers',x:14,y:5,c:'#9e9e9e',n:'잠든 세 사람',k:'sleep',cx:['simple','sloth','presumption']},
+ {id:'sisters',x:1,y:5,c:'#f06292',n:'궁전의 네 자매',cx:['discretion','piety','prudence','charity']},{id:'watchful',x:1,y:7,c:'#546e7a',n:'문지기 깨어있음'},
+ {id:'timorous',x:14,y:7,c:'#9e9d24',n:'겁쟁이'},{id:'mistrust',x:13,y:7,c:'#827717',n:'불신'}]}}
 {const g=base();R(g,9,1,9,9,'#');g[5][9]='d';[3,5,7].forEach(y=>R(g,2,y,7,y,'P'));R(g,11,2,13,2,'T');g[9][10]='p';g[9][14]='E';
-F[4]={name:'4층 · 블레스홀 · 선교팀',g,spawn:[13,9],npcs:[{id:'school2',x:4,y:1,c:'#2a9d8f',n:'조이스쿨II 선생님'},{id:'mission',x:12,y:1,c:'#264653',n:'선교팀장'},{id:'f2',x:11,y:7,c:'#9bc53d',n:'창밖을 보는 친구',fr:1}]}}
+F[4]={name:'4층 · 겸손의 골짜기 · 허영의 시장',g,spawn:[13,9],npcs:[
+ {id:'school2',x:4,y:1,c:'#2a9d8f',n:'조이스쿨II 선생님'},{id:'mission',x:12,y:1,c:'#264653',n:'선교팀장'},{id:'f2',x:11,y:7,c:'#9bc53d',n:'창밖을 보는 친구',fr:1},
+ {id:'fearing',x:8,y:1,c:'#b0bec5',n:'두려움 씨'},{id:'apollyon',x:4,y:9,c:'#7a1e1e',n:'아볼루온',k:'boss',v:()=>S.pp<7},
+ {id:'faithful',x:11,y:4,c:'#1e88e5',n:'신실',v:()=>S.pp<8},{id:'talkative',x:13,y:4,c:'#fbc02d',n:'수다쟁이'},{id:'byends',x:13,y:6,c:'#8e24aa',n:'사욕'},
+ {id:'demas',x:10,y:8,c:'#9e9e9e',n:'데마'},{id:'hategood',x:14,y:2,c:'#263238',n:'증오재판관'}]}}
 {const g=base();R(g,3,4,12,4,'P');R(g,3,6,12,6,'P');R(g,1,8,4,9,',');g[1][1]=g[1][14]='p';g[9][14]='E';
-F[7]={name:'7층 · 조이스쿨I 예배실',g,spawn:[13,9],npcs:[{id:'school1',x:7,y:2,c:'#e76f51',n:'조이스쿨I 선생님'},{id:'f3',x:2,y:8,c:'#9bc53d',n:'쭈뼛거리는 친구',fr:1}]}}
+F[7]={name:'7층 · 조이스쿨I · 의심의 성',g,spawn:[13,9],npcs:[
+ {id:'school1',x:7,y:2,c:'#e76f51',n:'조이스쿨I 선생님'},{id:'f3',x:2,y:8,c:'#9bc53d',n:'쭈뼛거리는 친구',fr:1},
+ {id:'greatheart',x:5,y:2,c:'#c62828',n:'위대한 용기'},{id:'hopeful',x:9,y:2,c:'#26a69a',n:'소망'},
+ {id:'despondency',x:13,y:2,c:'#607d8b',n:'낙심 씨'},{id:'muchafraid',x:14,y:2,c:'#b39ddb',n:'몹시두려움'},
+ {id:'vainconf',x:1,y:5,c:'#ffa726',n:'헛된자신감'},{id:'despair',x:12,y:8,c:'#5b5f66',n:'거인 절망',k:'boss',v:()=>S.pp<9}]}}
 {const g=base();R(g,5,1,10,1,'A');R(g,3,4,12,4,'P');R(g,3,6,12,6,'P');g[9][1]='p';g[9][14]='E';
-F[9]={name:'9층 · 조이원 예배실',g,spawn:[13,9],npcs:[{id:'one',x:7,y:2,c:'#3d5a80',n:'조이원 리더'}]}}
-const FL=[[1,'로비'],[2,'유아·초등·청년'],[3,'본당'],[4,'블레스홀'],[7,'조이스쿨I'],[9,'조이원']];
+F[9]={name:'9층 · 조이원 · 기쁨의 산과 천성 문',g,spawn:[13,9],npcs:[
+ {id:'one',x:7,y:2,c:'#3d5a80',n:'조이원 리더'},
+ {id:'shepherds',x:2,y:2,c:'#8d6e63',n:'기쁨의 산 목자들',cx:['knowledge','experience','careful','sincere']},{id:'flatterer',x:13,y:2,c:'#ec407a',n:'아첨꾼'},
+ {id:'atheist',x:1,y:5,c:'#424242',n:'무신론자'},{id:'ignorance',x:14,y:5,c:'#fdd835',n:'무지'},{id:'bubble',x:13,y:7,c:'#f48fb1',n:'거품 부인'},
+ {id:'honest',x:3,y:8,c:'#a1887f',n:'정직 노인',h:'#eeeeee'},{id:'valiant',x:5,y:8,c:'#b71c1c',n:'진리의 용사'},{id:'standfast',x:7,y:8,c:'#1565c0',n:'굳센 뜻'},
+ {id:'readytohalt',x:9,y:8,c:'#8d8d8d',n:'절름발이'},{id:'littlefaith',x:11,y:8,c:'#aed581',n:'작은믿음'},{id:'gate',x:12,y:1,c:'#e0a526',n:'천성 문',k:'gate'}]}}
+const FL=[[1,'로비 · 좁은 문'],[2,'다음세대 · 늪'],[3,'본당 · 십자가'],[4,'골짜기 · 시장'],[7,'의심의 성'],[9,'기쁨의 산']];
 
-// ---- 홈페이지 기반 퀴즈 (o[0]이 정답) ----
+// ---- 순례자 도감 (p:1 = 1부, p:2 = 2부) ----
+const CODEX=[
+['christian','크리스천',1,'무거운 짐을 지고 멸망의 도시를 떠나 천성으로 가는 1부의 주인공.'],
+['evangelist','전도자',1,'크리스천에게 좁은 문을 가리키고, 길을 잃을 때마다 바로잡아 주는 사람.'],
+['obstinate','고집쟁이',1,'크리스천을 억지로 끌고 돌아가려다 혼자 돌아간 이웃.'],
+['pliable','변덕쟁이',1,'천성 이야기에 들떠 따라나섰다가 낙심의 늪에 빠지자 돌아간 이웃.'],
+['help','도움',1,'낙심의 늪에 빠진 크리스천을 건져 준 사람.'],
+['wiseman','세속현자',1,'좁은 문 대신 율법 마을로 가는 쉬운 길을 권한 유혹자.'],
+['goodwill','선의',1,'좁은 문을 열어 순례자를 맞아들인 문지기.'],
+['interpreter','해석자',1,'자기 집의 방들에서 신앙의 교훈을 장면으로 보여 준 사람.'],
+['simple','단순',1,'족쇄를 찬 채 잠들어 위험을 보지 못한 사람.'],
+['sloth','게으름',1,'조금만 더 자겠다며 일어나지 않은 사람.'],
+['presumption','교만',1,'남의 충고는 필요 없다며 잠든 사람.'],
+['formalist','형식주의자',1,'좁은 문을 거치지 않고 담을 넘어 길에 들어온 사람.'],
+['hypocrisy','위선자',1,'형식주의자와 함께 담을 넘어온 사람.'],
+['shining','빛나는 자들',1,'십자가 앞에서 새 옷과 두루마리를 주고, 마지막에 천성으로 맞아들인 이들.'],
+['timorous','겁쟁이',1,'사자가 무섭다며 순례길에서 되돌아간 사람.'],
+['mistrust','불신',1,'겁쟁이와 함께 되돌아간 사람.'],
+['watchful','깨어있음',1,'아름다운 궁전의 문지기. 사자가 사슬에 묶여 있다고 알려 주었다.'],
+['discretion','분별',1,'아름다운 궁전에서 순례자를 맞은 자매.'],
+['piety','경건',1,'아름다운 궁전에서 순례자와 대화를 나눈 자매.'],
+['prudence','신중',1,'아름다운 궁전에서 순례자의 마음을 물어본 자매.'],
+['charity','자애',1,'아름다운 궁전에서 가족 이야기를 들어 준 자매.'],
+['apollyon','아볼루온',1,'겸손의 골짜기에서 크리스천과 싸운 마귀.'],
+['fearing','두려움 씨',2,'무엇이든 두려워했지만 끝까지 길을 포기하지 않은 순례자.'],
+['faithful','신실',1,'크리스천의 첫 길동무. 허영의 시장에서 믿음을 지키다 순교했다.'],
+['talkative','수다쟁이',1,'신앙에 대해 말은 잘하지만 행함은 없던 사람.'],
+['hategood','증오재판관',1,'허영의 시장에서 신실을 재판한 재판장.'],
+['byends','사욕',1,'이익이 될 때만 신앙을 따르는 사람.'],
+['demas','데마',1,'은광으로 순례자들을 꾀어낸 사람.'],
+['hopeful','소망',1,'신실의 모습을 보고 따라나선 크리스천의 두 번째 길동무.'],
+['vainconf','헛된자신감',1,'길도 모르면서 앞장섰다가 구덩이에 빠진 사람.'],
+['despair','거인 절망',1,'의심의 성 주인. 순례자들을 지하 감옥에 가두었다.'],
+['diffidence','자신없음',1,'거인 절망의 아내. 남편에게 순례자들을 괴롭히라고 부추겼다.'],
+['knowledge','지식',1,'기쁨의 산의 목자.'],
+['experience','경험',1,'기쁨의 산의 목자.'],
+['careful','조심',1,'기쁨의 산의 목자.'],
+['sincere','성실',1,'기쁨의 산의 목자.'],
+['flatterer','아첨꾼',1,'달콤한 말로 순례자를 그물로 꾀어낸 사람.'],
+['atheist','무신론자',1,'천성은 없다며 순례자들을 비웃은 사람.'],
+['ignorance','무지',1,'좁은 문을 거치지 않고 자기 생각대로 오다 천성 문 앞에서 막힌 사람.'],
+['littlefaith','작은믿음',1,'강도에게 돈은 빼앗겼지만 천성의 보석과 증서는 지킨 순례자.'],
+['christiana','크리스티아나',2,'크리스천의 아내. 네 아들과 함께 남편의 길을 따라나선 2부의 주인공.'],
+['sons','네 아들',2,'마태, 사무엘, 요셉, 야고보. 어머니와 함께 순례길에 오른 형제들.'],
+['mercy','자비',2,'크리스티아나의 이웃이자 길동무.'],
+['feeblemind','연약한마음',2,'마음이 약해 늘 뒤처졌지만 위대한 용기의 도움으로 끝까지 간 순례자.'],
+['greatheart','위대한 용기',2,'크리스티아나 일행을 지키며 거인들을 물리친 안내자.'],
+['despondency','낙심 씨',2,'의심의 성에 갇혀 있다 풀려난 순례자.'],
+['muchafraid','몹시두려움',2,'낙심 씨의 딸. 풀려난 뒤 기뻐 춤을 추었다.'],
+['honest','정직 노인',2,'어리석음 마을 출신의 늙은 순례자.'],
+['valiant','진리의 용사',2,'진리를 위해 싸우다 상처투성이가 된 용사.'],
+['standfast','굳센 뜻',2,'마법의 땅에서 무릎 꿇고 기도하며 버틴 순례자.'],
+['readytohalt','절름발이',2,'목발을 짚고서도 끝까지 걸어간 순례자.'],
+['bubble','거품 부인',2,'돈과 즐거움으로 순례자를 마법의 땅에 붙잡으려던 여인.']];
+const CXM=Object.fromEntries(CODEX.map(c=>[c[0],c]));
+
+// ---- 퀴즈 (o[0]이 정답) ----
 const POOL=[
 {q:'주일예배 1부는 몇 시에 시작할까요?',o:['08:30','07:30','09:00','10:50']},
 {q:'주일예배 2부 시간은?',o:['10:50','11:00','10:30','13:00']},
@@ -213,11 +301,26 @@ const POOL=[
 {q:'JMT는 무엇을 위한 과정일까요?',o:['선교훈련','성가대 연습','새가족 교육','청년 수련회']},
 {q:'12월 6일 주일예배 설교 본문은?',o:['고린도후서 1:1-11','시편 103:17-18','로마서 8:32-39','누가복음 21:1-4']},
 {q:'조키·조스 GAGA기도회는 언제, 어디서?',o:['토 06:45, 4층 블레스홀','토 05:20, 본당','주일 10:40, 2층','금 19:00, 9층']}];
+const PPQ=[
+{q:'『천로역정』을 쓴 사람은?',o:['존 버니언','존 웨슬리','장 칼뱅','C. S. 루이스']},
+{q:'크리스천이 처음 빠진 늪의 이름은?',o:['낙심의 늪','절망의 늪','두려움의 늪','게으름의 늪']},
+{q:'크리스천에게 좁은 문을 가리켜 준 사람은?',o:['전도자','해석자','세속현자','선의']},
+{q:'크리스천의 무거운 짐이 굴러떨어진 곳은?',o:['십자가 앞','좁은 문','아름다운 궁전','허영의 시장']},
+{q:'겸손의 골짜기에서 크리스천과 싸운 마귀는?',o:['아볼루온','거인 절망','데마','아첨꾼']},
+{q:'신실이 믿음을 지키다 순교한 곳은?',o:['허영의 시장','의심의 성','마법의 땅','기쁨의 산']},
+{q:'의심의 성의 주인은?',o:['거인 절망','아볼루온','증오재판관','세속현자']},
+{q:'의심의 성을 빠져나온 열쇠의 이름은?',o:['약속','소망','믿음','기도']},
+{q:'크리스천의 아내 이름은?',o:['크리스티아나','자비','소망','신실']},
+{q:'2부에서 크리스티아나 일행을 지킨 안내자는?',o:['위대한 용기','진리의 용사','정직 노인','굳센 뜻']},
+{q:'크리스천의 두 번째 길동무는?',o:['소망','신실','변덕쟁이','수다쟁이']},
+{q:'천성 문 앞에서 마지막으로 건너야 하는 것은?',o:['죽음의 강','낙심의 늪','홍해','허영의 시장']}];
+const ALLQ=POOL.concat(PPQ);
 let lastQ=-1;
-function rq(){let i;do{i=ri(0,POOL.length-1)}while(i===lastQ);lastQ=i;return POOL[i]}
+function rq(){let i;do{i=ri(0,ALLQ.length-1)}while(i===lastQ);lastQ=i;return ALLQ[i]}
 
 const MON=[{n:'걱정 슬라임',k:'slime',c:'#5aa9e6',hp:18,atk:4,exp:8},{n:'게으름 달팽이',k:'snail',c:'#c9a227',hp:24,atk:3,exp:9},{n:'의심 박쥐',k:'bat',c:'#7a5ea8',hp:16,atk:6,exp:10},{n:'낙심 구름',k:'cloud',c:'#8996a3',hp:22,atk:5,exp:11}];
-const BOSS={giant:{n:'새벽잠 거인',k:'giant',c:'#a07a64',hp:70,atk:8,exp:40,boss:1},wall:{n:'두려움의 벽',k:'wall',c:'#6b6f77',hp:110,atk:11,exp:60,boss:1}};
+const BOSS={giant:{n:'새벽잠 거인',k:'giant',c:'#a07a64',hp:70,atk:8,exp:40,boss:1},wall:{n:'두려움의 벽',k:'wall',c:'#6b6f77',hp:110,atk:11,exp:60,boss:1},
+ apollyon:{n:'아볼루온',k:'apollyon',c:'#8e1b1b',hp:90,atk:10,exp:50,boss:1},despair:{n:'거인 절망',k:'despair',c:'#5b5f66',hp:100,atk:11,exp:55,boss:1}};
 const DEPT={fam:'조이패밀리는 0~3세 아기와 가족이 함께 드리는 예배예요. 주일 10:40, 2층 예배실이에요.',kids:'조이플키즈(4~7세)도 주일 10:40, 2층 예배실에서 모여요. 이번 주엔 요셉이 애굽에 팔려간 이야기를 들었어요.',school3:'조이스쿨III(초5~6)는 주일 10:40, 여기 2층 기쁨홀에서 예배해요.',dream:'드림은 대학청년 공동체예요. 주일 오후 2시, 이 기쁨홀에서 모여요.',school2:'조이스쿨II(초3~4)는 주일 10:40, 4층 블레스홀이에요. 토요일 06:45 조키·조스 GAGA기도회도 여기서 해요!',school1:'조이스쿨I(초1~2)는 주일 10:40, 7층 예배실이에요. 지난주엔 야곱이 새 이름을 받은 이야기를 배웠어요.',one:'조이원은 중·고등부예요! 주일 10:40, 9층 예배실에서 만나요.'};
 const STAMPS=Object.keys(DEPT);
 const ADV=['소망','평화','기쁨','사랑'];
@@ -226,13 +329,68 @@ const Q=[
 {t:'새가족 등록',d:()=>'1층 안내데스크의 새가족팀(청록 옷)에게 말을 걸어요.'},
 {t:'예배 시간 익히기',d:()=>'엘리베이터(로비 오른쪽 위)를 타고 3층 본당에 가서 예배위원을 만나요.'},
 {t:'다음세대 도장 여행',d:()=>`7개 부서 선생님께 도장 받기 (${S.stamps.length}/7). 2·4·7·9층을 돌아봐요.`},
-{t:'GAGA기도회',d:()=>'3층 본당 왼쪽의 기도팀장을 찾아가요.'},
+{t:'GAGA기도회',d:()=>'3층 본당 왼쪽 위의 기도팀장을 찾아가요.'},
 {t:'대림절 촛불',d:()=>`본당 강단 앞 대림절 초 4개에 불 밝히기 (${S.lit.length}/4)`},
 {t:'전도축제 In His Light',d:()=>!S.inv?'9층 조이원 리더가 부탁할 게 있대요.':S.friends.length<3?`길 잃은 친구 초대하기 (${S.friends.length}/3). 2·4·7층 어딘가에 있어요.`:'9층 조이원 리더에게 돌아가요.'},
 {t:'JMT 선교훈련',d:()=>'4층 선교팀장에게 JMT 선교훈련을 신청해요.'},
 {t:'성탄세례 신청',d:()=>'1층 새가족팀에게 성탄세례를 신청해요.'}];
+const PP=[
+{t:'전도자를 만나요',d:'1층 로비 왼쪽 위의 전도자를 찾아가요.'},
+{t:'낙심의 늪',d:'2층 복도의 늪 오른쪽에서 도움을 만나요. 늪에서는 낙심 구름이 자주 나와요.'},
+{t:'좁은 문',d:'1층 정문 앞의 문지기 선의에게 가요.'},
+{t:'해석자의 집',d:'2층 기쁨홀 안쪽의 해석자를 만나요.'},
+{t:'십자가',d:'3층 본당 오른쪽 위 십자가 앞에서 A를 눌러요.'},
+{t:'아름다운 궁전',d:'3층 본당 왼쪽의 궁전의 네 자매를 만나요.'},
+{t:'겸손의 골짜기',d:'4층 블레스홀 아래쪽의 아볼루온과 맞서요.'},
+{t:'허영의 시장',d:'4층 오른쪽 시장에서 신실을 만나요.'},
+{t:'의심의 성',d:'7층의 소망과 이야기한 뒤, 거인 절망을 물리쳐요.'},
+{t:'기쁨의 산',d:'9층 왼쪽 위의 목자들을 만나요.'},
+{t:'천성 문',d:'9층 강단 오른쪽의 천성 문으로 가요.'}];
+const PPT=['evangelist','help','goodwill','interpreter',null,'sisters','apollyon','faithful','despair','shepherds','gate'];
 
-const fresh=()=>({floor:1,x:10,y:5,dir:'up',lv:1,hp:40,mhp:40,atk:6,exp:0,q:0,stamps:[],lit:[],inv:false,friends:[],items:[],grace:0,wins:0,right:0,done:false});
+// ---- 유혹자: 첫 번째 보기가 순례자다운 선택 ----
+const TEMPT={
+obstinate:['이런 바보 같은 짓은 그만두고 나랑 멸망의 도시로 돌아가자!',['아니, 나는 천성으로 가겠어','그래, 그냥 돌아가자'],'고집쟁이는 투덜대며 혼자 돌아갔다.','뒤돌아서자 등의 짐이 더 무거워진 것 같다…'],
+pliable:['천성은 정말 멋진 곳이래! 그런데 길이 험하면 난 그만둘 거야.',['험해도 끝까지 함께 가자','험하면 나도 그만둘래'],'변덕쟁이는 고개를 끄덕였지만, 늪 앞에서 또 망설일 것 같다.','둘 다 우물쭈물하다 시간만 흘렀다…'],
+wiseman:['그 짐은 율법 마을의 합법 씨에게 가면 쉽게 내려놓을 수 있다네. 좁은 문까지 갈 필요 없어.',['전도자가 알려 준 좁은 문으로 갈게요','쉬운 길이 좋겠네요'],'세속현자는 어깨를 으쓱하고 사라졌다.','율법 마을 쪽 산이 머리 위로 무너질 듯 흔들린다! 전도자의 말이 떠오른다.'],
+formalist:['문으로 들어오든 담을 넘든, 길 위에만 있으면 된 거 아냐?',['좁은 문으로 들어오는 게 바른 길이에요','맞아, 담 넘는 게 빠르지'],'형식주의자는 말없이 딴청을 피웠다.','담을 넘다 발을 헛디뎠다!'],
+hypocrisy:['우리 마을에선 다들 이렇게 지름길로 와. 오래된 관습이라고.',['관습보다 왕의 말씀을 따를래요','그럼 나도 관습대로 할래'],'위선자는 머쓱하게 웃었다.','지름길 끝은 낭떠러지였다!'],
+timorous:['앞에 사자 두 마리가 있어! 우리는 돌아갈 거야. 너도 돌아가.',['사자가 있어도 궁전까지 가겠어','무서우니 나도 돌아갈래'],'가까이 가 보니 사자들은 사슬에 묶여 있었다!','돌아서다 넘어졌다. 다시 길로 돌아가야 해요.'],
+mistrust:['길 끝까지 가 봤자 아무것도 없을지도 몰라.',['약속하신 분은 신실하세요','그럴지도… 그냥 쉬자'],'불신은 고개를 저으며 돌아갔다.','의심이 마음을 짓누른다…'],
+talkative:['신앙 이야기라면 내가 최고지! 실천은… 뭐, 말이 중요한 거 아니겠어?',['말보다 삶으로 보여야 해요','맞아요, 말만 잘하면 되죠'],'수다쟁이는 할 말을 잃고 자리를 떴다.','한참 떠들고 나니 마음이 텅 빈 것 같다…'],
+byends:['날씨 좋을 때만, 돈 될 때만 신앙을 따르면 되지 않나?',['비가 와도 이 길을 걷겠어요','편할 때만 따르는 게 현명하죠'],'사욕은 혀를 차며 다른 길로 갔다.','편한 길을 찾다 길을 잃을 뻔했다!'],
+demas:['이리 와서 은광 구경 좀 해! 조금만 캐도 부자가 될걸?',['순례길을 벗어나지 않을래요','잠깐 구경만 할게요'],'데마는 실망한 얼굴로 은광으로 돌아갔다.','은광 가장자리에서 발이 미끄러졌다!'],
+hategood:['이 시장의 물건을 사지 않는 자는 재판을 받는다! 무엇을 사겠느냐?',['진리 말고는 살 것이 없어요','그럼 하나 사 볼게요'],'재판관은 얼굴을 붉히며 망치를 내리쳤다. 하지만 마음은 흔들리지 않는다.','허영의 물건을 손에 쥐자 마음이 무거워졌다…'],
+vainconf:['길 같은 건 안 봐도 돼. 나만 따라와!',['길을 확인하며 조심히 갈래요','좋아, 앞장서!'],'헛된자신감은 혼자 어둠 속으로 성큼성큼 걸어갔다.','어둠 속에서 구덩이에 빠질 뻔했다!'],
+flatterer:['당신처럼 훌륭한 순례자는 처음 봐요! 이 지름길로 함께 가요.',['목자들이 준 지도를 따를게요','칭찬해 주니 따라갈게요'],'아첨꾼의 그물을 피했다!','그물에 걸려 버렸다! 빛나는 자가 와서 풀어 주었다.'],
+atheist:['천성? 그런 건 없어. 나도 이십 년이나 찾아봤다고.',['기쁨의 산에서 천성을 봤어요','정말 없을지도 모르겠네'],'무신론자는 껄껄 웃으며 등을 돌렸다.','마음이 흔들려 발걸음이 무거워졌다…'],
+ignorance:['나는 좁은 문 없이도 내 방식대로 잘 가고 있어. 마음만 착하면 충분하지.',['내 생각이 아니라 은혜로 가는 길이에요','그래, 착하게 살면 충분하지'],'무지는 고개를 갸웃하며 혼자 걸어갔다.','내 생각만 믿다가 길을 헤맸다…'],
+bubble:['내게 오면 돈도 즐거움도 다 줄게. 이 마법의 땅에서 쉬었다 가.',['깨어 있으며 계속 갈래요','조금만 쉬었다 갈게요'],'거품 부인은 비눗방울처럼 사라졌다.','깜빡 잠이 들 뻔했다…']};
+
+// ---- 천로역정 인물 기본 대사 ----
+const PL={
+evangelist:['좁은 길에서 벗어나지 마시오. 길을 잃으면 언제든 나를 찾아오시오.'],
+help:['늪에는 디딤돌이 놓여 있어요. 약속을 딛고 건너면 빠지지 않아요.'],
+goodwill:['문은 두드리는 사람에게 열립니다. 곧은 길을 따라가시오.'],
+interpreter:['내 집에서 본 것들을 잊지 마시오. 길 위에서 큰 힘이 될 거요.'],
+shining:['평안할지어다. 새 옷을 잘 지키시오.'],
+sleepers:[['단순','음냐… 위험 같은 건 안 보이는데…'],['게으름','조금만… 조금만 더 잘래…'],['교만','각자 알아서 하는 거지, 깨우지 마.']],
+watchful:['사자들은 사슬에 묶여 있어요. 길 가운데로만 오면 해치지 못해요.'],
+sisters:['평안이라는 방은 해 뜨는 쪽으로 창이 나 있어서 아침이 참 아름다워요.'],
+fearing:['나는 무엇이든 두려워요. 그래도 이 길만큼은 포기하지 않을 거예요.'],
+faithful:['이 시장 사람들이 우리를 이상하게 봐요. 그래도 나는 진리만 사겠어요.'],
+littlefaith:['강도에게 돈은 빼앗겼지만, 천성에 들어갈 보석과 증서는 지켰어요.'],
+shepherds:['저 멀리 천성 문이 보이지요? 끝까지 가시오.'],
+honest:['나는 어리석음 마을 출신 정직이오. 늙었어도 걸을 힘은 충분하오.'],
+valiant:['진리를 위해 싸우다 상처투성이가 됐지만, 칼은 끝까지 놓지 않았소.'],
+standfast:['마법의 땅에서 무릎 꿇고 기도하며 잠을 이겨 냈어요.'],
+readytohalt:['목발을 짚고 왔지만, 결국 여기까지 왔어요!'],
+feeblemind:['저는 마음이 약해서 늘 뒤처져요. 그래도 위대한 용기님이 거인에게서 저를 구해 주셨어요.'],
+christiana:['남편 크리스천이 먼저 걸어간 길을, 이제 아이들과 함께 따라가요.'],
+sons:[['마태','우리는 네 형제예요! 마태, 사무엘, 요셉, 야고보!'],['야고보','엄마랑 같이 천성까지 갈 거예요!']],
+mercy:['크리스티아나를 배웅하러 나왔다가, 저도 함께 길을 나섰어요.']};
+
+const fresh=()=>({floor:1,x:10,y:5,dir:'up',lv:1,hp:40,mhp:40,atk:6,exp:0,q:0,stamps:[],lit:[],inv:false,friends:[],items:['무거운 짐'],grace:0,wins:0,right:0,done:false,pp:0,res:[],cx:[]});
 let S=fresh(),mode='title',B=null,CH=[];
 const KEY='joyous-rpg-v1';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}ui()}
@@ -242,28 +400,34 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.q!
 const MW=$('#mw'),MT=$('#mt'),MC=$('#mc');
 function msg(who,txt,ch){MW.textContent=who||'';MW.hidden=!who;MT.textContent=txt;CH=ch||[];MC.innerHTML='';CH.forEach((c,i)=>{const b=document.createElement('button');b.textContent=(CH.length>1?(i+1)+'. ':'')+c.l;b.onclick=()=>pick(i);MC.appendChild(b)})}
 function pick(i){const c=CH[i];if(!c)return;CH=[];c.f()}
-function idle(){if(mode==='walk')msg('',`${F[S.floor].name}\n지금 할 일: ${Q[S.q]?Q[S.q].d():'완료!'}`)}
-function say(lines,done){mode='dialog';let i=0;const nx=()=>{if(i>=lines.length){mode='walk';if(done)done();if(mode==='walk')idle();return}const [w,t]=lines[i++];msg(w,t,[{l:i<lines.length?'다음':'닫기',f:nx}])};nx()}
+function idle(){if(mode!=='walk')return;const m=S.done?'모두 완료!':Q[S.q].d(),p=S.pp>10?'천성 입성 완료!':PP[S.pp].d;msg('',`${F[S.floor].name}\n교회: ${m}\n순례길: ${p}`)}
+function say(lines,done){mode='dialog';let i=0;const nx=()=>{if(i>=lines.length){mode='walk';if(done)done();if(mode==='walk'){idle();focusGame()}return}const [w,t]=lines[i++];msg(w,t,[{l:i<lines.length?'다음':'닫기',f:nx}])};nx()}
 function ask(who,q,cb){mode='dialog';const sh=shuf(q.o.slice());msg(who,q.q,sh.map(o=>({l:o,f:()=>{mode='walk';idle();cb(o===q.o[0],q.o[0])}})))}
+function qz(who,qs,done){const step=i=>{if(i===qs.length)return done();ask(who,qs[i],(ok,a)=>ok?say([[who,'맞아요!']],()=>step(i+1)):say([[who,`아쉬워요. 정답은 ${a}예요. 다시 한 번!`]],()=>step(i)))};step(0)}
 function give(it){if(!S.items.includes(it))S.items.push(it)}
+function drop(it){S.items=S.items.filter(v=>v!==it)}
 function adv(n){S.q=n;save()}
+function ppAdv(n){S.pp=n;save()}
+function reg(ids){ids.forEach(id=>{if(CXM[id]&&!S.cx.includes(id))S.cx.push(id)});save()}
 
-// ---- 이야기 ----
+// ---- 이야기: 교회 ----
 function talk(n){const N=n.n,id=n.id;
+ reg(n.cx||[id]);
  if(n.fr)return friend(n);
+ if(pil(n))return;
+ if(TEMPT[id])return tempt(n);
  if(STAMPS.includes(id)&&S.q===2&&!S.stamps.includes(id)){S.stamps.push(id);save();
-  return say([[N,DEPT[id]],['',`'${N.replace(' 선생님','').replace(' 청년','').replace(' 리더','')}' 도장을 받았다! (${S.stamps.length}/7)`]],()=>{if(S.stamps.length===7){give('다음세대 도장판');adv(3);say([['','도장판을 다 채웠다! 3층 본당의 기도팀장이 찾고 있대요.']])}})}
+  return say([[N,DEPT[id]],['',`${N.replace(/ 선생님| 청년| 리더/,'')} 도장을 받았다! (${S.stamps.length}/7)`]],()=>{if(S.stamps.length===7){give('다음세대 도장판');adv(3);say([['','도장판을 다 채웠다! 3층 본당의 기도팀장이 찾고 있대요.']])}})}
  switch(id){
  case 'newfam':
-  if(S.q===0)return say([[N,'조이어스교회에 오신 걸 환영해요! 저희는 서울 한남동에 있는 교회예요.'],[N,'새가족 등록카드 작성 완료! 이번 주 주보랑 새가족 배지를 드릴게요.'],['','주보와 새가족 배지를 받았다!'],[N,'오른쪽 위 엘리베이터로 다른 층에 갈 수 있어요. 3층 본당 예배위원님이 예배 시간을 알려 주실 거예요.'],[N,'아, 계단과 복도엔 가끔 걱정이나 게으름 같은 녀석들이 나와요. 말씀 퀴즈로 이겨내세요!']],()=>{give('주보');give('새가족 배지');adv(1)});
-  if(S.q===7)return say([[N,'성탄세례를 신청하시려고요? 그동안 정말 많은 곳을 다녀오셨네요.'],[N,'예배 시간도, 다음세대도, 기도회와 선교훈련까지… 이제 조이어스 가족이에요.'],['','성탄세례 신청서를 냈다!']],ending);
+  if(S.q===0)return say([[N,'조이어스교회에 오신 걸 환영해요! 저희는 서울 한남동에 있는 교회예요.'],[N,'새가족 등록카드 작성 완료! 이번 주 주보랑 새가족 배지를 드릴게요.'],['','주보와 새가족 배지를 받았다!'],[N,'오른쪽 위 엘리베이터로 다른 층에 갈 수 있어요. 3층 본당 예배위원님이 예배 시간을 알려 주실 거예요.'],[N,'참, 왼쪽 위에 계신 전도자님도 만나 보세요. 등에 진 그 짐 이야기를 해 주실 거예요.']],()=>{give('주보');give('새가족 배지');adv(1)});
+  if(S.q===7&&!S.done)return say([[N,'성탄세례를 신청하시려고요? 그동안 정말 많은 곳을 다녀오셨네요.'],[N,'예배 시간도, 다음세대도, 기도회와 선교훈련까지… 이제 조이어스 가족이에요.'],['','성탄세례 신청서를 냈다!']],ending);
+  if(S.done)return say([[N,'성탄세례 날 꼭 만나요!']]);
   return say([[N,'성탄세례 신청도 받고 있어요. 그 전에 지금 할 일부터 해 볼까요?'],['',Q[S.q].d()]]);
  case 'guide':return say([[N,'주일예배는 1부 08:30, 2부 10:50, 3부 13:00이에요. 모두 3층 본당에서 드려요.'],[N,'주중에는 새벽기도회(월~금 05:20), 수요기도회(수 10:20), 목요기도회(목 19:00)가 있어요.']]);
  case 'history':return say([[N,'올해로 조이어스교회가 창립 18주년을 맞았어요. 열여덟 해를 인도하신 하나님께 감사드려요.'],[N,'주소는 서울시 용산구 독서당로 98(한남동)이에요. 지금은 비전센터 건축을 위해 함께 기도하고 있답니다.']]);
  case 'usher':
-  if(S.q===1){const qs=POOL.slice(0,3);const step=i=>{if(i===3){give('예배자의 옷');S.mhp+=10;S.hp=S.mhp;adv(2);return say([[N,'완벽해요! 이제 예배 시간은 걱정 없겠네요.'],['','예배자의 옷을 받았다! 최대 체력 +10'],[N,'다음세대 부서들도 둘러보세요. 선생님들께 도장 7개를 받아 오면 좋은 일이 있을 거예요.']])}
-   ask(N,qs[i],(ok,a)=>ok?say([[N,'딩동댕! 맞아요.']],()=>step(i+1)):say([[N,`아쉬워요. 정답은 ${a}이에요. 다시 한 번 물어볼게요!`]],()=>step(i)))};
-   return say([[N,'어서 오세요, 여기가 본당이에요. 예배 시간 퀴즈 세 문제, 준비됐나요?']],()=>step(0))}
+  if(S.q===1){const qs=POOL.slice(0,3);return say([[N,'어서 오세요, 여기가 본당이에요. 예배 시간 퀴즈 세 문제, 준비됐나요?']],()=>qz(N,qs,()=>{give('예배자의 옷');S.mhp+=10;S.hp=S.mhp;adv(2);say([[N,'완벽해요! 이제 예배 시간은 걱정 없겠네요.'],['','예배자의 옷을 받았다! 최대 체력 +10'],[N,'다음세대 부서들도 둘러보세요. 선생님들께 도장 7개를 받아 오면 좋은 일이 있을 거예요.']])}))}
   return say([[N,'11월 29일부터 대림절이 시작됐어요. 성탄을 기다리며 함께 예배해요.']]);
  case 'prayer':
   if(S.q===3)return say([[N,'GAGA기도회는 토요일 새벽 05:20에 이 본당에서 모여요. 선교지를 품고 기도하지요.'],[N,'그런데… 새벽마다 새벽잠 거인이 성도들의 발목을 붙잡아요. 함께 이겨내 줄래요?']],()=>battle(BOSS.giant,()=>{give('기도의 등불');adv(4);say([[N,'해냈어요! 이 기도의 등불을 가져가세요.'],[N,'대림절이니 강단 앞 초 네 개에 불을 밝혀 줄래요? 초 앞에서 A를 누르면 돼요.']])}));
@@ -279,6 +443,55 @@ function talk(n){const N=n.n,id=n.id;
  }
  if(DEPT[id])return say([[N,DEPT[id]]]);
 }
+
+// ---- 이야기: 천로역정 ----
+function pil(n){const id=n.id,N=n.n,p=S.pp;
+ switch(id){
+ case 'christian':say(p<=4?[[N,'나는 크리스천이에요. 이 무거운 짐 때문에 멸망의 도시를 떠났지요.'],[N,'당신도 짐을 지고 있군요! 전도자님 말씀대로 좁은 문으로 가요.']]:[[N,'짐이 십자가 앞에서 굴러떨어졌다고요? 나도 그랬어요! 그날의 기쁨을 잊을 수 없어요.']]);return true;
+ case 'evangelist':if(p!==0)break;
+  say([[N,'왜 그리 무거운 얼굴이오? 등에 진 짐 때문이군요.'],[N,'이 두루마리를 받으시오. 저 멀리 빛이 보이오? 그 빛을 따라 좁은 문으로 가시오.'],['','전도자의 두루마리를 받았다!'],[N,S.q<1?'가는 길에 낙심의 늪이 있소. 2층 복도에 있으니, 먼저 새가족 등록을 마치고 엘리베이터를 타시오.':'가는 길에 낙심의 늪이 있소. 2층 복도에서 도움을 찾으시오.']],()=>{give('전도자의 두루마리');ppAdv(1)});return true;
+ case 'help':if(p!==1)break;
+  say([[N,'늪에 빠졌군요! 내 손을 잡아요.'],[N,'왜 디딤돌을 밟지 않았소? 약속의 디딤돌을 딛고 건너면 되오.'],['','늪에서 빠져나왔다!'],[N,'이제 1층 정문으로 가요. 좁은 문의 문지기 선의가 기다리고 있소.']],()=>ppAdv(2));return true;
+ case 'goodwill':if(p!==2)break;
+  say([[N,'누가 문을 두드리오?'],['','"멸망의 도시에서 온 순례자예요. 들어가도 될까요?"'],[N,'기꺼이 열어 주겠소! 어서 들어오시오.'],['','좁은 문을 통과했다!'],[N,'곧은 길을 따라가면 해석자의 집이 나오오. 2층 기쁨홀 안쪽이오.']],()=>{give('좁은 문 통과');ppAdv(3)});return true;
+ case 'interpreter':if(p!==3)break;
+  say([[N,'어서 오시오. 내 집의 방들을 보여 주겠소.'],[N,'먼지 가득한 방은 율법만으로는 깨끗해지지 않는 마음이오. 은혜의 물을 뿌려야 먼지가 가라앉지요.'],[N,'불을 끄려고 물을 붓는 자가 있어도, 벽 뒤에서 기름을 붓는 분이 계시니 불은 꺼지지 않소.'],[N,'배운 것을 확인해 봅시다.']],()=>qz(N,[PPQ[1],PPQ[2]],()=>{S.atk+=1;give('해석자의 교훈');ppAdv(4);say([[N,'잘 기억했소! 믿음 +1'],[N,'이제 3층 본당 오른쪽 위의 십자가로 가시오. 거기서 짐을 내려놓게 될 거요.']])}));return true;
+ case 'shining':if(p===4){say([[N,'저 십자가 앞으로 가 보시오.']]);return true}break;
+ case 'sisters':if(p!==5)break;
+  say([[N,'아름다운 궁전에 온 걸 환영해요. 우리는 분별, 경건, 신중, 자애예요.'],[N,'오늘 밤은 평안이라는 방에서 쉬어요.'],[N,'떠나기 전에 무기고에서 이 전신갑주를 가져가요. 앞길의 골짜기에서 꼭 필요할 거예요.'],['','전신갑주를 받았다! 믿음 +3, 최대 체력 +5']],()=>{S.atk+=3;S.mhp+=5;S.hp=S.mhp;give('전신갑주');ppAdv(6);say([[N,'4층 블레스홀 아래쪽이 겸손의 골짜기예요. 마음을 단단히 해요.']])});return true;
+ case 'apollyon':
+  if(p<6){say([['','붉은 비늘의 거대한 그림자가 골짜기 아래에 웅크리고 있다. 아직은 지나갈 때가 아니다.']]);return true}
+  say([[N,'너는 본래 내 나라 백성이었다! 어디로 도망가느냐?'],['','"나는 이제 왕의 길을 걷습니다. 돌아가지 않겠어요!"']],()=>battle(BOSS.apollyon,()=>{reg(['apollyon']);give('생명나무 잎');S.mhp+=5;S.hp=S.mhp;ppAdv(7);say([['','아볼루온이 날개를 펴고 달아났다!'],['','생명나무 잎으로 상처가 나았다. 최대 체력 +5'],['','4층 오른쪽 허영의 시장에서 신실이 기다리고 있어요.']])}));return true;
+ case 'faithful':if(p!==7)break;
+  say([[N,'크리스천의 고향 친구 신실이에요. 함께 걸어요!'],[N,'이 허영의 시장 사람들은 우리가 아무것도 사지 않는다고 미워해요.'],[N,'재판에 끌려가더라도 나는 진리를 버리지 않을 거예요. 혹시 내가 먼저 천성에 가면, 소망이라는 사람이 당신과 함께할 거예요.'],['','신실은 시장에서 믿음을 지키다 먼저 천성으로 갔다.'],['','그 모습을 본 소망이 길동무가 되기로 했다. 소망은 7층에서 기다리고 있어요.']],()=>{give('신실의 증언');ppAdv(8)});return true;
+ case 'hopeful':
+  if(p===8){say([[N,'신실의 증언을 보고 따라나섰어요. 이제 제가 당신의 길동무예요.'],[N,'조심해요. 이 층에 의심의 성이 있어요. 오른쪽 아래의 거인 절망이에요.'],[N,'혹시 붙잡히면… 품속에 약속의 열쇠가 있다는 걸 잊지 마세요!']]);return true}
+  say([[N,p<8?'허영의 시장 사람들 틈에서 진짜 길을 찾고 있어요. 언젠가 꼭 떠날 거예요.':'의심의 성에서 약속의 열쇠를 기억해 낸 순간, 평생 못 잊을 거예요.']]);return true;
+ case 'despair':
+  if(p<8){say([[N,'흠… 누가 내 성 근처를 기웃거리지? 썩 꺼져라!']]);return true}
+  say([[N,'내 땅을 밟은 자들이로군! 의심의 성 지하 감옥으로 끌고 가 주마!'],['자신없음','여보, 저 순례자들을 혼쭐내 줘요!']],()=>battle(BOSS.despair,()=>{reg(['despair','diffidence']);give('약속의 열쇠');ppAdv(9);say([['','약속의 열쇠로 의심의 성 문들이 모두 열렸다!'],['','갇혀 있던 낙심 씨와 몹시두려움도 풀려났어요.'],['','9층 기쁨의 산에서 목자들이 기다려요.']])}));return true;
+ case 'despondency':say([[N,p>8?'풀려났어요! 다시는 낙심에 붙잡히지 않을 거예요.':'거인 절망의 성에 갇혀 있어요… 누가 좀 구해 주세요.']]);return true;
+ case 'muchafraid':say([[N,p>8?'살았어요! 너무 기뻐서 춤이 절로 나와요!':'아빠랑 같이 갇혀 있어요. 무서워요…']]);return true;
+ case 'greatheart':S.hp=S.mhp;save();say([[N,'지친 순례자여, 내가 지켜 주겠소.'],['','위대한 용기 덕분에 체력이 모두 회복되었다!']]);return true;
+ case 'shepherds':if(p!==9)break;
+  say([[N,'우리는 기쁨의 산의 목자, 지식·경험·조심·성실이오.'],[N,'이 망원경으로 보시오. 저 멀리 천성 문이 반짝이지요?'],[N,'가는 길에 아첨꾼을 조심하고, 마법의 땅에서는 잠들지 마시오.'],['','목자들의 지도를 받았다!'],[N,'천성 문은 이 층 강단 오른쪽에 있소.']],()=>{give('목자들의 지도');ppAdv(10)});return true;
+ case 'gate':
+  if(p<10){say([['','굳게 닫힌 커다란 금빛 문이다. 순례길을 끝까지 걸어온 사람만 들어갈 수 있다.']]);return true}
+  if(p>10){say([['','천성 문이 활짝 열려 있다. 안에서 노랫소리가 들려온다.']]);return true}
+  say([['','마지막으로 죽음의 강이 앞을 가로막는다.'],['소망','형제여, 용기를 내요! 발이 바닥에 닿아요.'],['','강을 건너자 빛나는 자들이 나와 맞아 준다.'],['빛나는 자들','어서 오시오! 왕께서 기다리고 계십니다.'],['','두루마리를 내밀자 천성 문이 활짝 열렸다!']],()=>{give('천성 입성 증서');reg(['shining']);S.pp=11;save();
+   showEnd('천성에 들어갔다!','천로역정 순례길 완주',`크리스천의 길을 끝까지 걸었어요!\n순례자 도감 ${S.cx.length}/${CODEX.length} · 이겨낸 유혹 ${S.res.length}/${Object.keys(TEMPT).length}`+(S.done?'':'\n교회 퀘스트도 마저 끝내 보세요.'))});return true;
+ }
+ if(PL[id]){say(PL[id].map(l=>typeof l==='string'?[N,l]:l));return true}
+ return false}
+function tempt(n){const [line,opts,good,bad]=TEMPT[n.id],N=n.n;
+ if(S.res.includes(n.id))return say([[N,line],['','(이미 이겨낸 유혹이다. 흔들리지 않는다.)']]);
+ mode='dialog';const sh=shuf(opts.slice());
+ msg(N,line,sh.map(o=>({l:o,f:()=>{mode='walk';
+  if(o===opts[0]){S.res.push(n.id);S.atk++;save();say([['',`"${o}"`],['',good],['','유혹을 이겨냈다! 믿음 +1']])}
+  else{S.hp=Math.max(1,S.hp-8);save();say([['',`"${o}"`],['',bad+' 체력 -8'],['','다시 말을 걸면 다시 고를 수 있어요.']])}}})))}
+function cross(){
+ if(S.pp!==4)return say([['',S.pp>4?'십자가 앞에 다시 섰다. 마음이 가볍다.':'언덕 위의 십자가다. 아직 이곳까지 오는 길을 다 걷지 못했다.']]);
+ say([['','십자가 앞에 서자, 등에 묶여 있던 무거운 짐이 저절로 풀렸다.'],['','짐은 굴러굴러 무덤 속으로 사라졌다!'],['빛나는 자들','평안할지어다. 그대의 죄는 용서받았노라.'],['빛나는 자들','누더기를 벗고 이 새 옷을 입으시오. 그리고 이 인 친 두루마리를 잘 간직하시오.'],['','새 옷과 인 친 두루마리를 받았다! 최대 체력 +10'],['빛나는 자들','본당 왼쪽의 아름다운 궁전에서 쉬어 가시오.']],()=>{drop('무거운 짐');give('새 옷');give('인 친 두루마리');reg(['shining']);S.mhp+=10;S.hp=S.mhp;ppAdv(5)})}
 function friend(n){if(S.friends.includes(n.id))return;
  say([[n.n,'저… 오늘 처음 와 봤는데 하나 물어봐도 돼요?']],()=>ask(n.n,rq(),ok=>{if(ok){S.friends.push(n.id);give(`초대장 ${S.friends.length}장`);save();say([[n.n,'오, 고마워요! 이번 주일에 꼭 올게요.'],['',`친구를 초대했다! (${S.friends.length}/3)`]])}else say([[n.n,'음… 잘 모르시는 것 같아요. 나중에 다시 물어볼게요.']])}))}
 function candle(x){
@@ -286,39 +499,46 @@ function candle(x){
  if(S.lit.includes(x))return say([['','이미 불을 밝힌 초예요.']]);
  S.lit.push(x);save();
  say([['',`${S.lit.length}번째 초에 불을 밝혔다. '${ADV[S.lit.length-1]}'의 초!`]],()=>{if(S.lit.length===4){give('대림절 촛불');adv(5);say([['','네 개의 초가 모두 빛난다. 성탄이 가까이 왔어요.'],['','9층 조이원 리더가 도움을 청하고 있대요.']])}})}
-function ending(){S.done=true;save();mode='end';$('#end').hidden=false;
- msg('','2026년 12월, 조이어스교회 순례를 모두 마쳤어요!\n'+`레벨 ${S.lv} · 이겨낸 싸움 ${S.wins}번 · 말씀 정답 ${S.right}개`+'\n이제 비전센터를 향한 다음 여정이 기다려요.',[{l:'처음부터 다시',f:newGame}])}
+function showEnd(t,s,txt){$('#endT').textContent=t;$('#endS').textContent=s;$('#end').hidden=false;mode='end';
+ msg('',txt,[{l:'계속 둘러보기',f:()=>{$('#end').hidden=true;mode='walk';idle();focusGame()}},{l:'처음부터 다시',f:newGame}])}
+function ending(){S.done=true;save();
+ showEnd('성탄세례 신청 완료!','교회 퀘스트 완료',`2026년 12월, 조이어스교회 순례를 마쳤어요!\n레벨 ${S.lv} · 이겨낸 싸움 ${S.wins}번 · 말씀 정답 ${S.right}개 · 순례자 도감 ${S.cx.length}/${CODEX.length}\n`+(S.pp>10?'천로역정 순례길도 완주했어요. 이제 비전센터를 향한 다음 여정이 기다려요.':'천로역정 순례길은 아직 진행 중이에요. 계속 둘러보며 천성 문까지 가 보세요.'))}
 
 // ---- 이동 ----
 const DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
-const vis=n=>!n.fr||(S.q===5&&S.inv&&!S.friends.includes(n.id));
+const vis=n=>(!n.fr||(S.q===5&&S.inv&&!S.friends.includes(n.id)))&&(!n.v||n.v());
 const npcAt=(x,y)=>F[S.floor].npcs.find(n=>vis(n)&&n.x===x&&n.y===y);
 let lastMove=0;
+function scaled(m){const k=1+.15*(S.lv-1)+.05*S.q;return {...m,hp:Math.round(m.hp*k),atk:Math.round(m.atk*(1+.08*S.q))}}
 function move(d){if(mode!=='walk')return;const t=performance.now();if(t-lastMove<110)return;lastMove=t;
  S.dir=d;const [dx,dy]=DIR[d],nx=S.x+dx,ny=S.y+dy,ch=F[S.floor].g[ny][nx];
- if(!'.,dE'.includes(ch)||npcAt(nx,ny))return;
+ if(!'.,dES'.includes(ch)||npcAt(nx,ny))return;
  if(ch==='E'&&S.q<1)return say([['','엘리베이터는 새가족 등록을 마친 뒤 탈 수 있어요. 안내데스크로 가 볼까요?']]);
  S.x=nx;S.y=ny;
  if(ch==='E')return elev();
- if(S.floor!==1&&S.q>=1){if(S.grace>0)S.grace--;else if(Math.random()<.08){const m=MON[ri(0,3)],k=1+.15*(S.lv-1)+.05*S.q;return battle({...m,hp:Math.round(m.hp*k),atk:Math.round(m.atk*(1+.08*S.q))})}}
+ if(ch==='S'&&Math.random()<.22)return battle(scaled(MON[3]));
+ if(S.floor!==1&&S.q>=1){if(S.grace>0)S.grace--;else if(Math.random()<.07)return battle(scaled(MON[ri(0,3)]))}
  save()}
 function act(){if(mode==='dialog'||mode==='battle'||mode==='end'){if(CH.length===1)pick(0);return}
  if(mode!=='walk')return;const [dx,dy]=DIR[S.dir];let tx=S.x+dx,ty=S.y+dy;const g=F[S.floor].g;
- if(g[ty][tx]==='T'){tx+=dx;ty+=dy}const n=npcAt(tx,ty);if(n)return talk(n);if(g[ty]&&g[ty][tx]==='c')candle(tx)}
+ if(g[ty][tx]==='T'){tx+=dx;ty+=dy}const n=npcAt(tx,ty);if(n)return talk(n);
+ if(g[ty]&&g[ty][tx]==='c')return candle(tx);if(g[ty]&&g[ty][tx]==='X')return cross()}
 function elev(){mode='menu';const e=$('#evg');e.innerHTML='';FL.forEach(([k,l])=>{const b=document.createElement('button');b.innerHTML=`${k}층<small>${l}</small>`;if(k===S.floor)b.className='here';b.onclick=()=>go(k);e.appendChild(b)});$('#ev').hidden=false;e.firstChild.focus()}
 function go(k){$('#ev').hidden=true;S.floor=k;[S.x,S.y]=F[k].spawn;S.dir='left';S.grace=4;mode='walk';$('#fn').textContent=F[k].name;idle();save();focusGame()}
 
 // ---- 전투 ----
-function battle(m,win){mode='battle';B={m:{...m,mhp:m.hp},win,fl:0};$('#bt').hidden=false;$('#mn').textContent=m.n;bUpd();bMenu(`${m.n}이(가) 나타났다!`)}
+function battle(m,win){mode='battle';B={m:{...m,mhp:m.hp},win,fl:0,key:false};$('#bt').hidden=false;$('#mn').textContent=m.n;bUpd();bMenu(`${m.n}이(가) 나타났다!`)}
 function bUpd(){$('#mhp').style.width=Math.max(0,B.m.hp/B.m.mhp*100)+'%';$('#bhp').style.width=Math.max(0,S.hp/S.mhp*100)+'%';$('#bhpt').textContent=`${Math.max(0,S.hp)}/${S.mhp}`;$('#blv').textContent=S.lv;ui()}
-function bMenu(t){msg('',t+'\n무엇을 할까요?',[{l:'말씀 (퀴즈 공격)',f:bWord},{l:'찬양 (확실한 공격)',f:()=>hit(S.atk+ri(0,3),'찬양을 올렸다!')},{l:'기도 (체력 회복)',f:bPray},{l:'물러서기',f:bRun}])}
+function bMenu(t){const o=[{l:'말씀 (퀴즈 공격)',f:bWord},{l:'찬양 (확실한 공격)',f:()=>hit(S.atk+ri(0,3),'찬양을 올렸다!')},{l:'기도 (체력 회복)',f:bPray},{l:'물러서기',f:bRun}];
+ if(B.m.k==='despair'&&!B.key)o.splice(3,0,{l:'약속의 열쇠',f:()=>{B.key=true;hit(40,'품속의 약속의 열쇠를 기억해 냈다! 감옥 문이 덜컥 열린다!')}});
+ msg('',t+'\n무엇을 할까요?',o)}
 function bWord(){const q=rq(),sh=shuf(q.o.slice());msg('말씀 퀴즈',q.q,sh.map(o=>({l:o,f:()=>{if(o===q.o[0]){S.right++;hit(S.atk*2+ri(0,4),'정답! 말씀의 힘이 강하게 닿았다!')}else enemy(`아쉬워요. 정답은 '${q.o[0]}'.`)}})))}
 function hit(d,t){B.m.hp-=d;B.fl=performance.now()+250;bUpd();t+=` ${d}의 피해!`;if(B.m.hp<=0)winB(t);else enemy(t)}
 function bPray(){const h=Math.round(S.mhp*.4);S.hp=Math.min(S.mhp,S.hp+h);bUpd();enemy(`기도로 새 힘을 얻었다. 체력 +${h}`)}
 function bRun(){if(B.m.boss)return enemy('이 싸움은 피할 수 없어요!');if(Math.random()<.7){msg('','무사히 물러섰다.',[{l:'계속',f:closeB}])}else enemy('물러서지 못했다!')}
-function enemy(t){msg('',t,[]);setTimeout(()=>{if(!B)return;const d=Math.max(1,B.m.atk+ri(-1,2));S.hp-=d;$('#scr').classList.remove('shake');void $('#scr').offsetWidth;$('#scr').classList.add('shake');bUpd();
+function enemy(t){msg('',t,[]);setTimeout(()=>{if(!B)return;const d=Math.max(1,B.m.atk+ri(-1,2)+(S.pp<=4?1:0));S.hp-=d;$('#scr').classList.remove('shake');void $('#scr').offsetWidth;$('#scr').classList.add('shake');bUpd();
  if(S.hp<=0)msg('',`${t}\n${B.m.n}의 공격! 힘이 다했어요…\n1층 로비에서 쉬며 회복했어요.`,[{l:'계속',f:()=>{S.hp=S.mhp;S.floor=1;[S.x,S.y]=F[1].spawn;$('#fn').textContent=F[1].name;closeB()}}]);
- else bMenu(`${t}\n${B.m.n}의 공격! ${d}의 피해를 입었다.`)},750)}
+ else bMenu(`${t}\n${B.m.n}의 공격! ${d}의 피해를 입었다.`+(S.pp<=4?' (짐 때문에 더 아프다)':''))},750)}
 function winB(t){const e=B.m.exp;S.exp+=e;S.wins++;let up=false;while(S.exp>=S.lv*20){S.exp-=S.lv*20;S.lv++;S.mhp+=8;S.atk+=2;S.hp=S.mhp;up=true}bUpd();
  msg('',`${t}\n${B.m.n}을(를) 이겨냈다! 경험치 +${e}`+(up?`\n레벨 업! Lv ${S.lv}, 체력과 믿음이 자랐다.`:''),[{l:'계속',f:()=>{const w=B.win;closeB();w&&w()}}])}
 function closeB(){$('#bt').hidden=true;B=null;mode='walk';S.grace=7;idle();save();focusGame()}
@@ -333,6 +553,9 @@ function tile(ch,x,y,t){const px=x*T,py=y*T;
  case 'P':fl(px,py,x,y);cx.fillStyle='#5e3520';cx.fillRect(px+1,py+10,T-2,16);cx.fillStyle='#8f5a35';cx.fillRect(px+1,py+10,T-2,6);break;
  case 'A':cx.fillStyle='#f6efe0';cx.fillRect(px,py,T,T);cx.fillStyle='#e0a526';cx.fillRect(px,py+T-6,T,6);cx.fillStyle='#fffaf0';cx.fillRect(px,py,T,4);break;
  case 'p':fl(px,py,x,y);cx.fillStyle='#9c5a3c';cx.fillRect(px+10,py+20,12,10);cx.fillStyle='#3f8f4a';cx.beginPath();cx.arc(px+16,py+15,9,0,7);cx.fill();cx.fillStyle='#5fb26a';cx.beginPath();cx.arc(px+13,py+12,4,0,7);cx.fill();break;
+ case 'S':{cx.fillStyle='#5d5a3c';cx.fillRect(px,py,T,T);cx.fillStyle='#6f6b47';cx.fillRect(px+3,py+4,12,6);cx.fillRect(px+17,py+18,11,6);cx.fillStyle='rgba(200,210,160,.55)';const b=(t/400+x*3+y*5)%6;cx.beginPath();cx.arc(px+8+((x*7)%14),py+26-b*2,2,0,7);cx.fill();cx.fillStyle='#9c9a86';cx.fillRect(px+20,py+6,6,4);break}
+ case 'X':fl(px,py,x,y);cx.fillStyle='#7a5230';cx.fillRect(px+13,py+2,6,28);cx.fillRect(px+5,py+9,22,6);cx.fillStyle='#a87444';cx.fillRect(px+13,py+2,2,28);
+  if(S.pp===4){cx.fillStyle=`rgba(15,139,141,${.4+.4*Math.sin(t/200)})`;cx.beginPath();cx.arc(px+16,py+16,15,0,7);cx.fill()}break;
  case 'c':{fl(px,py,x,y);cx.fillStyle='#c9a227';cx.fillRect(px+8,py+26,16,4);cx.fillStyle=x===8?'#e58fb0':'#6b3fa0';cx.fillRect(px+12,py+8,8,18);cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(px+12,py+8,2,18);
   if(S.lit.includes(x)){const f=Math.sin(t/120+x)*1.5;cx.fillStyle='rgba(255,200,80,.25)';cx.beginPath();cx.arc(px+16,py+4,10,0,7);cx.fill();cx.fillStyle='#ffb703';cx.beginPath();cx.ellipse(px+16,py+3,3,6+f,0,0,7);cx.fill();cx.fillStyle='#fff3b0';cx.beginPath();cx.ellipse(px+16,py+5,1.5,3,0,0,7);cx.fill()}
   else if(S.q===4){cx.fillStyle=`rgba(224,165,38,${.5+.5*Math.sin(t/200)})`;cx.fillRect(px+14,py+1,4,4)}break}
@@ -340,19 +563,31 @@ function tile(ch,x,y,t){const px=x*T,py=y*T;
  case 'D':cx.fillStyle='#4a3a2e';cx.fillRect(px,py,T,T);cx.fillStyle='#8a5a3b';cx.fillRect(px+2,py,T-4,T);cx.fillStyle='#e0a526';cx.fillRect(x===7?px+T-8:px+5,py+12,3,6);break;
  case 'd':fl(px,py,x,y);cx.fillStyle='#b99c78';cx.fillRect(px,py,T,4);break;
  default:fl(px,py,x,y)}}
-function person(x,y,body,dir,bob,hair){const px=x*T+16,py=y*T+17+bob;
+function person(x,y,body,dir,bob,hair,pack){const px=x*T+16,py=y*T+17+bob;
  cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(px,y*T+29,9,3,0,0,7);cx.fill();
+ if(pack&&dir!=='up'){cx.fillStyle='#6d4c2f';cx.fillRect(px-11,py-4,22,13)}
  cx.fillStyle=body;cx.fillRect(px-8,py-1,16,12);cx.fillStyle='rgba(255,255,255,.25)';cx.fillRect(px-8,py-1,16,3);
  cx.fillStyle='#3b2a20';cx.fillRect(px-6,py+11,5,3);cx.fillRect(px+1,py+11,5,3);
+ if(pack&&dir==='up'){cx.fillStyle='#6d4c2f';cx.fillRect(px-9,py-4,18,14);cx.fillStyle='#8a6440';cx.fillRect(px-9,py-4,18,3)}
  cx.fillStyle='#f2c9a0';cx.beginPath();cx.arc(px,py-7,7,0,7);cx.fill();
  cx.fillStyle=hair||'#2d1f16';cx.beginPath();cx.arc(px,py-9,7,Math.PI,0);cx.fill();if(dir==='up'){cx.beginPath();cx.arc(px,py-7,7,0,7);cx.fill()}
  if(dir!=='up'){cx.fillStyle='#1b120c';const o=dir==='left'?-3:dir==='right'?3:0;cx.fillRect(px-3+o,py-7,2,2);cx.fillRect(px+2+o,py-7,2,2)}}
-function target(n){const id=n.id;return S.q===0&&id==='newfam'||S.q===1&&id==='usher'||S.q===2&&STAMPS.includes(id)&&!S.stamps.includes(id)||S.q===3&&id==='prayer'||S.q===5&&(!S.inv?id==='one':S.friends.length<3?!!n.fr:id==='one')||S.q===6&&id==='mission'||S.q===7&&id==='newfam'}
-function bubble(x,y,t){const px=x*T+16,py=y*T-6+Math.sin(t/180)*2;cx.fillStyle='#e0a526';cx.beginPath();cx.arc(px,py,7,0,7);cx.fill();cx.fillStyle='#2b1d18';cx.fillRect(px-1,py-4,2,5);cx.fillRect(px-1,py+2,2,2)}
+function special(n,t){const px=n.x*T+16,py=n.y*T+16;
+ if(n.k==='glow'){cx.fillStyle=`rgba(255,240,170,${.35+.15*Math.sin(t/300)})`;cx.beginPath();cx.arc(px,py,16,0,7);cx.fill();person(n.x,n.y,'#fffbe6','down',Math.sin(t/300)*2-2,'#f6d27a');return}
+ if(n.k==='sleep'){for(let i=0;i<3;i++){const yy=n.y*T+8+i*8;cx.fillStyle=['#9e9e9e','#8d6e63','#7986cb'][i];cx.fillRect(n.x*T+6,yy,18,6);cx.fillStyle='#f2c9a0';cx.beginPath();cx.arc(n.x*T+26,yy+3,4,0,7);cx.fill()}cx.fillStyle='#3b2a20';cx.font='12px Jua';cx.fillText('z',n.x*T+24,n.y*T+4-(t/60%6));return}
+ if(n.k==='gate'){const open=S.pp>10;cx.fillStyle='rgba(255,220,120,.35)';cx.beginPath();cx.arc(px,py,18+Math.sin(t/300)*2,0,7);cx.fill();cx.fillStyle='#c9a227';cx.fillRect(px-14,py-14,28,30);cx.fillStyle=open?'#fff8dc':'#8a6d1f';cx.beginPath();cx.moveTo(px-9,py+16);cx.lineTo(px-9,py-4);cx.arc(px,py-4,9,Math.PI,0);cx.lineTo(px+9,py+16);cx.fill();cx.fillStyle='#fff3c4';cx.fillRect(px-14,py-14,28,3);return}
+ if(n.k==='boss'){const b=Math.sin(t/250)*2;cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(px,n.y*T+30,15,4,0,0,7);cx.fill();
+  if(n.id==='apollyon'){cx.fillStyle='#5a1010';cx.beginPath();cx.moveTo(px-6,py-2+b);cx.lineTo(px-24,py-16+b);cx.lineTo(px-18,py+6+b);cx.moveTo(px+6,py-2+b);cx.lineTo(px+24,py-16+b);cx.lineTo(px+18,py+6+b);cx.fill();cx.fillStyle=n.c;cx.beginPath();cx.ellipse(px,py+2+b,11,14,0,0,7);cx.fill();cx.fillStyle='#e0a526';cx.beginPath();cx.moveTo(px-7,py-10+b);cx.lineTo(px-10,py-20+b);cx.lineTo(px-3,py-12+b);cx.moveTo(px+7,py-10+b);cx.lineTo(px+10,py-20+b);cx.lineTo(px+3,py-12+b);cx.fill();cx.fillStyle='#ffcc00';cx.fillRect(px-5,py-4+b,3,3);cx.fillRect(px+2,py-4+b,3,3)}
+  else{cx.fillStyle=n.c;cx.fillRect(px-13,py-14+b,26,30);cx.fillStyle='#f0c9a0';cx.beginPath();cx.arc(px,py-16+b,9,0,7);cx.fill();cx.fillStyle='#3a2c22';cx.fillRect(px-6,py-18+b,4,2);cx.fillRect(px+2,py-18+b,4,2);cx.fillStyle='#6d4c2f';cx.fillRect(px+13,py-20+b,5,26)}
+  return}}
+function target(n){const id=n.id;return S.q===0&&id==='newfam'||S.q===1&&id==='usher'||S.q===2&&STAMPS.includes(id)&&!S.stamps.includes(id)||S.q===3&&id==='prayer'||S.q===5&&(!S.inv?id==='one':S.friends.length<3?!!n.fr:id==='one')||S.q===6&&id==='mission'||S.q===7&&!S.done&&id==='newfam'}
+function bubble(x,y,t,c){const px=x*T+16,py=y*T-6+Math.sin(t/180)*2;cx.fillStyle=c;cx.beginPath();cx.arc(px,py,7,0,7);cx.fill();cx.fillStyle=c==='#e0a526'?'#2b1d18':'#fff';cx.fillRect(px-1,py-4,2,5);cx.fillRect(px-1,py+2,2,2)}
 function draw(t){const f=F[S.floor];
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)tile(f.g[y][x],x,y,t);
- const all=f.npcs.filter(vis).map(n=>({...n,p:0})).concat([{x:S.x,y:S.y,c:'#e0a526',me:1}]).sort((a,b)=>a.y-b.y);
- all.forEach(n=>{if(n.me)person(n.x,n.y,'#e0a526',S.dir,0,'#5a2d0c');else{person(n.x,n.y,n.c,'down',Math.sin(t/400+n.x)*1,'#2d1f16');if(target(n))bubble(n.x,n.y,t)}});
+ const all=f.npcs.filter(vis).concat([{x:S.x,y:S.y,me:1}]).sort((a,b)=>a.y-b.y);
+ all.forEach(n=>{if(n.me)person(n.x,n.y,'#e0a526',S.dir,0,'#5a2d0c',S.pp<=4);
+  else{if(n.k&&n.k!=='pack')special(n,t);else person(n.x,n.y,n.c,'down',Math.sin(t/400+n.x),n.h,n.k==='pack'&&S.pp<=4);
+   if(target(n))bubble(n.x,n.y,t,'#e0a526');else if(PPT[S.pp]===n.id)bubble(n.x,n.y,t,'#0f8b8d')}});
  if(B)drawMon(t)}
 function eyes(x,y,sl){if(sl){bx.strokeStyle='#1b120c';bx.lineWidth=3;bx.beginPath();bx.moveTo(x-18,y);bx.lineTo(x-6,y);bx.moveTo(x+6,y);bx.lineTo(x+18,y);bx.stroke();return}
  bx.fillStyle='#fff';bx.beginPath();bx.arc(x-12,y,8,0,7);bx.arc(x+12,y,8,0,7);bx.fill();bx.fillStyle='#1b120c';bx.beginPath();bx.arc(x-10,y+2,4,0,7);bx.arc(x+14,y+2,4,0,7);bx.fill()}
@@ -364,26 +599,35 @@ function drawMon(t){const m=B.m,c=bx,X=160,Y=96+Math.sin(t/300)*4;c.clearRect(0,
  else if(m.k==='bat'){c.beginPath();c.moveTo(X-30,Y);c.lineTo(X-100,Y-30+Math.sin(t/90)*10);c.lineTo(X-80,Y+10);c.lineTo(X-30,Y+20);c.moveTo(X+30,Y);c.lineTo(X+100,Y-30+Math.sin(t/90)*10);c.lineTo(X+80,Y+10);c.lineTo(X+30,Y+20);c.fill();c.beginPath();c.arc(X,Y+5,34,0,7);c.fill();eyes(X,Y)}
  else if(m.k==='cloud'){[[-36,8,26],[0,-6,34],[36,8,26],[0,18,30]].forEach(([a,b,r])=>{c.beginPath();c.arc(X+a,Y+b,r,0,7);c.fill()});c.fillStyle='#5aa9e6';for(let i=0;i<4;i++)c.fillRect(X-36+i*24,Y+50+((t/8+i*13)%30),3,9);eyes(X,Y+6)}
  else if(m.k==='giant'){c.beginPath();c.ellipse(X,Y+10,86,62,0,0,7);c.fill();c.fillStyle='#6b4f8f';c.beginPath();c.moveTo(X-40,Y-40);c.lineTo(X+10,Y-90);c.lineTo(X+40,Y-40);c.fill();eyes(X,Y,1);c.fillStyle='#fff';c.font='20px Jua';c.fillText('Z',X+70,Y-40-(t/20%20));c.fillText('z',X+90,Y-60-(t/25%20))}
+ else if(m.k==='apollyon'){const w=Math.sin(t/110)*12;c.fillStyle='#4a0d0d';c.beginPath();c.moveTo(X-30,Y-10);c.lineTo(X-130,Y-60+w);c.lineTo(X-100,Y+10);c.lineTo(X-30,Y+30);c.moveTo(X+30,Y-10);c.lineTo(X+130,Y-60+w);c.lineTo(X+100,Y+10);c.lineTo(X+30,Y+30);c.fill();
+  c.fillStyle=m.c;c.beginPath();c.ellipse(X,Y+18,42,52,0,0,7);c.fill();c.fillStyle='#b23a2a';for(let i=0;i<4;i++)for(let j=0;j<3;j++){c.beginPath();c.arc(X-20+j*20,Y+i*16,6,0,Math.PI);c.fill()}
+  c.fillStyle='#e0a526';c.beginPath();c.moveTo(X-24,Y-30);c.lineTo(X-36,Y-70);c.lineTo(X-10,Y-34);c.moveTo(X+24,Y-30);c.lineTo(X+36,Y-70);c.lineTo(X+10,Y-34);c.fill();
+  c.fillStyle='#ffcc00';c.beginPath();c.arc(X-12,Y-18,6,0,7);c.arc(X+12,Y-18,6,0,7);c.fill();c.fillStyle='rgba(255,140,0,.8)';for(let i=0;i<5;i++){c.beginPath();c.arc(X+((t/3+i*40)%120)-60,Y+70-((t/5+i*17)%40),4,0,7);c.fill()}}
+ else if(m.k==='despair'){c.fillRect(X-70,Y-20,140,90);c.fillStyle='#f0c9a0';c.beginPath();c.arc(X,Y-44,34,0,7);c.fill();c.fillStyle='#3a2c22';c.beginPath();c.moveTo(X-24,Y-58);c.lineTo(X-6,Y-50);c.lineTo(X-24,Y-48);c.moveTo(X+24,Y-58);c.lineTo(X+6,Y-50);c.lineTo(X+24,Y-48);c.fill();c.fillRect(X-12,Y-28,24,4);
+  c.fillStyle='#6d4c2f';c.save();c.translate(X+86,Y);c.rotate(Math.sin(t/300)*.3);c.fillRect(-8,-80,16,100);c.beginPath();c.arc(0,-80,18,0,7);c.fill();c.restore()}
  else{c.fillRect(X-90,Y-50,180,104);c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=3;for(let r=0;r<5;r++){c.beginPath();c.moveTo(X-90,Y-50+r*21);c.lineTo(X+90,Y-50+r*21);c.stroke();for(let k=0;k<5;k++){const bxp=X-90+k*40+(r%2?20:0);c.beginPath();c.moveTo(bxp,Y-50+r*21);c.lineTo(bxp,Y-29+r*21);c.stroke()}}eyes(X,Y)}
  c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.ellipse(X-24,Y-10,16,8,-.5,0,7);c.fill();c.globalAlpha=1}
 function loop(t){draw(t);requestAnimationFrame(loop)}
 
 // ---- 패널 ----
 function ui(){$('#slv').textContent=S.lv;$('#shp').style.width=Math.max(0,S.hp/S.mhp*100)+'%';$('#shpt').textContent=`${Math.max(0,S.hp)} / ${S.mhp}`;$('#sexp').style.width=(S.exp/(S.lv*20)*100)+'%';$('#satk').textContent=S.atk;$('#sr').textContent=S.right;
- const cur=Q[S.q];$('#qt').textContent=S.done?'순례 완료!':cur.t;$('#qd').textContent=S.done?'성탄세례 신청까지 모두 마쳤어요.':cur.d();
+ const cur=Q[S.q];$('#qt').textContent=S.done?'교회 퀘스트 완료!':cur.t;$('#qd').textContent=S.done?'성탄세례 신청까지 모두 마쳤어요.':cur.d();
+ const pd=S.pp>10;$('#pn').textContent=`천로역정 순례길 ${Math.min(S.pp+1,11)}/11`;$('#pt').textContent=pd?'천성에 들어갔어요!':PP[S.pp].t;$('#pd').textContent=pd?'크리스천의 길을 끝까지 걸었어요.':PP[S.pp].d;
  $('#ql').innerHTML=Q.map((q,i)=>`<li class="${i<S.q||S.done?'ok':i===S.q?'cur':''}">${i+1}. ${q.t}</li>`).join('');
- const it=$('#it');it.innerHTML='';S.items.forEach(s=>{const e=document.createElement('span');e.textContent=s;it.appendChild(e)})}
+ const it=$('#it');it.innerHTML='';S.items.forEach(s=>{const e=document.createElement('span');e.textContent=s;it.appendChild(e)});
+ $('#cxn').textContent=`${S.cx.length}/${CODEX.length}`;
+ const cb=$('#cx');cb.innerHTML='';CODEX.forEach(([id,n,p,d])=>{const b=document.createElement('button');const met=S.cx.includes(id);b.textContent=met?n:'？';b.className=met?(p===2?'p2':''):'no';b.title=met?`${p}부`:'아직 만나지 못한 인물';if(met)b.onclick=()=>{if(mode==='walk')msg(`${n} · ${p}부`,d)};cb.appendChild(b)})}
 
-// ---- 시작 ----
+// ---- 시작·입력 ----
 function newGame(){S=fresh();$('#end').hidden=$('#ti').hidden=$('#bt').hidden=$('#ev').hidden=true;B=null;$('#fn').textContent=F[1].name;mode='walk';save();
- say([['','2026년 12월 첫 주일, 한남동 조이어스교회.'],['','처음 교회를 찾은 당신의 순례가 시작됩니다. 방향키로 움직이고, 사람 앞에서 스페이스나 A를 눌러 말을 걸어요.'],['','머리 위에 금빛 느낌표가 있는 사람이 지금 만나야 할 사람이에요.'],['','대화창이 떠 있는 동안에는 움직일 수 없어요. 스페이스나 \'다음\' 버튼으로 대화를 넘긴 뒤 방향키를 눌러 보세요.']]);focusGame()}
+ say([['','2026년 12월 첫 주일, 한남동 조이어스교회.'],['','처음 교회를 찾은 당신의 등에는 왠지 모를 무거운 짐이 얹혀 있어요.'],['','교회 퀘스트는 금빛 느낌표, 천로역정 순례길은 청록 느낌표가 있는 사람을 찾아가면 돼요.'],['','방향키로 움직이고, 사람 앞에서 스페이스나 A를 눌러 말을 걸어요. 대화창이 떠 있는 동안에는 움직일 수 없어요.']]);focusGame()}
+function focusGame(){try{window.focus();cv.focus({preventScroll:true})}catch(e){}$('#pz').hidden=true}
 $('#bNew').onclick=newGame;
-const sv=load();if(sv&&!sv.done){$('#bCon').hidden=false;$('#bCon').onclick=()=>{S=Object.assign(fresh(),sv);$('#ti').hidden=true;mode='walk';$('#fn').textContent=F[S.floor].name;idle();ui();focusGame()}}
+const sv=load();if(sv&&!(sv.done&&sv.pp>10)){$('#bCon').hidden=false;$('#bCon').onclick=()=>{S=Object.assign(fresh(),sv);$('#ti').hidden=true;mode='walk';$('#fn').textContent=F[S.floor].name;idle();ui();focusGame()}}
 let armed=0;$('#rst').onclick=()=>{if(Date.now()-armed<3000){$('#rst').textContent='처음부터 다시 하기';newGame()}else{armed=Date.now();$('#rst').textContent='한 번 더 누르면 처음부터 시작해요'}};
 const KM={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right',W:'up',S:'down',A:'left',D:'right'};
 const KC={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right'};
-function focusGame(){try{window.focus();cv.focus({preventScroll:true})}catch(e){}$('#pz').hidden=true}
-$('#scr').addEventListener('pointerdown',e=>{if(e.target===cv||e.target.id==='pz'){focusGame()}});
+$('#scr').addEventListener('pointerdown',e=>{if(e.target===cv||e.target.id==='pz')focusGame()});
 $('#pz').onclick=focusGame;
 addEventListener('blur',()=>{if(mode==='walk')$('#pz').hidden=false});
 addEventListener('focus',()=>{$('#pz').hidden=true});
@@ -400,6 +644,7 @@ document.querySelectorAll('.dp button').forEach(b=>{let iv;const st=e=>{e.preven
 $('#ab').onclick=act;
 ui();requestAnimationFrame(loop);
 }
+
 </script>
 </body>
 </html>
